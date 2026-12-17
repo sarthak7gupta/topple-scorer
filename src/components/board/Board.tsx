@@ -6,15 +6,15 @@ import { Rotate3d, RotateCcw, RefreshCcw, Minus, Plus, ArrowUp, ArrowDown, Rotat
 import { getAllCompletedRows } from "../../lib/game/scoring";
 import { Cell } from "./Cell";
 import { Stand } from "./Stand";
-import type { Position } from "../../lib/types/board";
-import { useEffect, useRef, useCallback, useState, type CSSProperties, lazy, Suspense } from "react";
+import type { Cell as BoardCell, Position } from "../../lib/types/board";
+import { type KeyboardEvent, useRef, useCallback, useState, type CSSProperties, lazy, Suspense } from "react";
 import { useOrbit } from "./useOrbit";
 const ModelView = lazy(() => import("./ModelView"));
 const STAND_DROP = 3.3;
 
-export function Board({ children }: React.PropsWithChildren) {
+export function Board({ children, freshMove = false }: React.PropsWithChildren<{ freshMove?: boolean }>) {
     const { game, placePiece, selectedColor } = useGameState();
-    const { board, isValidCell } = useBoard();
+    const { board, validCells, isValidCell } = useBoard();
     const { playSound } = useSound();
     const { t } = useTranslation();
     const orbit = useOrbit();
@@ -22,7 +22,6 @@ export function Board({ children }: React.PropsWithChildren) {
     const fallback = useCallback(() => setLegacy(true), []);
     const [flat, setFlat] = useState(false);
     const cellRefs = useRef<Record<string, HTMLButtonElement>>({});
-    const focusedCellRef = useRef<Position | null>(null);
 
     const handleCellClick = useCallback(
         (position: Position) => {
@@ -45,88 +44,45 @@ export function Board({ children }: React.PropsWithChildren) {
         [game, isValidCell, playSound, placePiece, selectedColor]
     );
 
-    // Keyboard navigation for board cells
-    useEffect(() => {
-        if (!game || !board || game.status !== "playing" || !game.diceRoll) {
-            return;
+    // Sparse rolls can have only diagonal neighbors. Search the whole half-plane.
+    function navigate(event: KeyboardEvent<HTMLButtonElement>, from: Position) {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
+        if (!horizontal && event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+        event.preventDefault();
+        const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        let nearest: Position | undefined;
+        let distance = Infinity;
+        for (const cell of validCells) {
+            const dx = cell.col - from.col;
+            const dy = cell.row - from.row;
+            if ((horizontal ? dx : dy) * direction <= 0) continue;
+            const d = dx * dx + dy * dy;
+            if (d < distance) {
+                nearest = cell;
+                distance = d;
+            }
         }
+        if (nearest) cellRefs.current[nearest.row + "-" + nearest.col]?.focus();
+    }
 
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (
-                event.defaultPrevented ||
-                (event.target instanceof HTMLElement && !!event.target.closest(".viewTools")) ||
-                (event.target instanceof HTMLButtonElement && !event.target.closest(".model,.precision,[role=group]"))
-            )
-                return;
-            if (
-                event.target instanceof HTMLInputElement ||
-                event.target instanceof HTMLTextAreaElement ||
-                (event.target instanceof HTMLElement && event.target.isContentEditable)
-            ) {
-                return;
-            }
-
-            // Don't handle if a dialog is open
-            const isDialogOpen = document.querySelector('[role="dialog"]') !== null;
-            if (isDialogOpen) {
-                return;
-            }
-
-            // Only handle arrow keys when board is active
-            if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", " "].includes(event.key)) {
-                return;
-            }
-
-            const currentPos = focusedCellRef.current || { row: 2, col: 2 }; // Default to center
-            let newRow = currentPos.row;
-            let newCol = currentPos.col;
-
-            switch (event.key) {
-                case "ArrowUp":
-                    if (newRow > 0) newRow--;
-                    event.preventDefault();
-                    break;
-                case "ArrowDown":
-                    if (newRow < 4) newRow++;
-                    event.preventDefault();
-                    break;
-                case "ArrowLeft":
-                    if (newCol > 0) newCol--;
-                    event.preventDefault();
-                    break;
-                case "ArrowRight":
-                    if (newCol < 4) newCol++;
-                    event.preventDefault();
-                    break;
-                case "Enter":
-                case " ": {
-                    // Place piece at current focused cell
-                    const pos = focusedCellRef.current || { row: 2, col: 2 };
-                    if (isValidCell(pos)) {
-                        handleCellClick(pos);
-                    }
-                    event.preventDefault();
-                    return;
-                }
-                default:
-                    return;
-            }
-
-            const newPos: Position = { row: newRow, col: newCol };
-            const cellKey = `${newRow}-${newCol}`;
-            const cellElement = cellRefs.current[cellKey];
-
-            if (cellElement) {
-                focusedCellRef.current = newPos;
-                cellElement.focus();
-            }
+    function cellProps(cell: BoardCell) {
+        const { row, col, level, stack } = cell;
+        const key = row + "-" + col;
+        const valid = game?.status === "playing" && isValidCell(cell);
+        return {
+            ref: (el: HTMLButtonElement | null) => {
+                if (el) cellRefs.current[key] = el;
+                else delete cellRefs.current[key];
+            },
+            disabled: !valid,
+            "aria-label":
+                t("board.cell", { row: String.fromCharCode(65 + row), col: col + 1, level, pieces: stack.length }) +
+                (valid ? t("board.validPlacement") : ""),
+            onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => navigate(event, cell),
+            onClick: () => handleCellClick({ row, col }),
         };
-
-        globalThis.addEventListener("keydown", handleKeyDown);
-        return () => {
-            globalThis.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [game, board, isValidCell, handleCellClick]);
+    }
 
     if (!game || !board) {
         return (
@@ -166,22 +122,18 @@ export function Board({ children }: React.PropsWithChildren) {
     };
 
     return (
-        <section
-            ref={orbit.surface}
-            className="boardScene relative w-full overflow-hidden rounded-3xl"
-            aria-label={t("board.title")}
-            style={{
-                background:
-                    "radial-gradient(120% 90% at 50% 30%, hsl(40 60% 98%) 0%, hsl(38 40% 90%) 55%, hsl(34 30% 82%) 100%)",
-            }}
-        >
+        <section className="boardScene relative w-full overflow-hidden rounded-3xl" aria-label={t("new.boardLabel")}>
             {children}
-            {points > 0 && (
+            {freshMove && points > 0 && (
                 <strong key={last.id} className="reward">
                     +{points}
                 </strong>
             )}
-            <button className="flatSwitch" onClick={() => setFlat(!flat)}>
+            <button
+                title={t("new.switchView", { view: flat ? "3D" : "2D" })}
+                className="flatSwitch"
+                onClick={() => setFlat(!flat)}
+            >
                 {flat ? "3D" : "2D"}
             </button>
             {!flat && (
@@ -206,29 +158,16 @@ export function Board({ children }: React.PropsWithChildren) {
                 </div>
             )}
             {flat ? (
-                <div className="precision">
+                <div className="precision" role="group" aria-label={t("board.description")}>
                     {board.cells.flat().map((cell) => {
-                        const { row, col, stack } = cell,
-                            valid = isValidCell(cell);
+                        const { row, col, stack } = cell;
                         const top = stack[stack.length - 1];
                         return (
                             <button
                                 data-scored={scored(row, col)}
                                 key={row * 5 + col}
-                                ref={(el) => {
-                                    if (el) cellRefs.current[row + "-" + col] = el;
-                                }}
-                                onFocus={() => {
-                                    focusedCellRef.current = { row, col };
-                                }}
-                                disabled={!valid}
-                                aria-label={t("board.cell", {
-                                    row: row + 1,
-                                    col: col + 1,
-                                    level: cell.level,
-                                    pieces: stack.length,
-                                })}
-                                onClick={() => handleCellClick({ row, col })}
+                                {...cellProps(cell)}
+                                className="focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black"
                                 style={
                                     top
                                         ? { backgroundColor: "var(--" + top.color + "-piece)", color: "#151536" }
@@ -250,34 +189,23 @@ export function Board({ children }: React.PropsWithChildren) {
                     <div
                         className="orbitStage flex cursor-grab touch-none select-none items-center justify-center active:cursor-grabbing"
                         style={{ height: "100%", width: "100%" }}
+                        ref={orbit.surface}
+                        role="group"
+                        aria-label={t("board.description")}
                         {...orbit.handlers}
                     >
                         {!legacy ? (
                             <Suspense fallback={<span>{t("common.loading")}</span>}>
                                 <ModelView board={board} view={orbit.view} fallback={fallback}>
                                     {board.cells.flat().map((cell) => {
-                                        const { row, col, stack } = cell,
-                                            valid = isValidCell(cell),
-                                            key = row + "-" + col;
+                                        const { row, col, stack } = cell;
+                                        const props = cellProps(cell);
                                         return (
                                             <button
-                                                key={key}
+                                                key={row * 5 + col}
                                                 data-scored={scored(row, col)}
-                                                className={valid ? "cell-valid" : ""}
-                                                ref={(el) => {
-                                                    if (el) cellRefs.current[key] = el;
-                                                }}
-                                                onFocus={() => {
-                                                    focusedCellRef.current = { row, col };
-                                                }}
-                                                disabled={!valid}
-                                                aria-label={t("board.cell", {
-                                                    row: row + 1,
-                                                    col: col + 1,
-                                                    level: cell.level,
-                                                    pieces: stack.length,
-                                                })}
-                                                onClick={() => handleCellClick({ row, col })}
+                                                className={props.disabled ? "" : "cell-valid"}
+                                                {...props}
                                             >
                                                 {stack.length ? (
                                                     stack.length > 1 ? (
@@ -299,8 +227,6 @@ export function Board({ children }: React.PropsWithChildren) {
                                 <div className={stageClass} style={stageStyle}>
                                     <div
                                         className="preserve-3d relative grid"
-                                        role="group"
-                                        aria-label={t("board.description")}
                                         style={{
                                             gridTemplateColumns:
                                                 "calc(var(--cell) * 0.55) repeat(5,var(--cell)) calc(var(--cell) * 0.55)",
@@ -309,25 +235,19 @@ export function Board({ children }: React.PropsWithChildren) {
                                             gap: "calc(var(--cell) * 0.1)",
                                         }}
                                     >
-                                        <span
-                                            className={floorLabel}
-                                            aria-label="Diagonal from top-left to bottom-right"
-                                        >
+                                        <span className={floorLabel} aria-hidden="true">
                                             ↘
                                         </span>
                                         {[0, 1, 2, 3, 4].map((colIndex) => (
                                             <span
                                                 key={`col-label-${colIndex}`}
                                                 className={floorLabel}
-                                                aria-label={`Column ${getColumnLabel(colIndex)}`}
+                                                aria-hidden="true"
                                             >
                                                 {getColumnLabel(colIndex)}
                                             </span>
                                         ))}
-                                        <span
-                                            className={floorLabel}
-                                            aria-label="Diagonal from top-right to bottom-left"
-                                        >
+                                        <span className={floorLabel} aria-hidden="true">
                                             ↙
                                         </span>
 
@@ -335,34 +255,23 @@ export function Board({ children }: React.PropsWithChildren) {
                                             const rowLabel = getRowLabel(rowIndex);
                                             return (
                                                 <div key={`row-${rowLabel}`} className="contents">
-                                                    <span className={floorLabel} aria-label={`Row ${rowLabel}`}>
+                                                    <span className={floorLabel} aria-hidden="true">
                                                         {rowLabel}
                                                     </span>
                                                     {row.map((cell, colIndex) => {
-                                                        const position: Position = { row: rowIndex, col: colIndex };
-                                                        const cellKey = `${rowIndex}-${colIndex}`;
+                                                        const props = cellProps(cell);
                                                         return (
                                                             <Cell
-                                                                key={cellKey}
+                                                                key={colIndex}
                                                                 scored={scored(rowIndex, colIndex)}
                                                                 cell={cell}
                                                                 view={orbit.view}
-                                                                isValid={isValidCell(position)}
-                                                                onClick={() => {
-                                                                    focusedCellRef.current = position;
-                                                                    handleCellClick(position);
-                                                                }}
+                                                                isValid={!props.disabled}
+                                                                onClick={props.onClick}
                                                                 disabled={!game.diceRoll || game.status !== "playing"}
-                                                                onFocus={() => {
-                                                                    focusedCellRef.current = position;
-                                                                }}
-                                                                cellRef={(el) => {
-                                                                    if (el) {
-                                                                        cellRefs.current[cellKey] = el;
-                                                                    } else {
-                                                                        delete cellRefs.current[cellKey];
-                                                                    }
-                                                                }}
+                                                                onKeyDown={props.onKeyDown}
+                                                                label={props["aria-label"]}
+                                                                cellRef={props.ref}
                                                             />
                                                         );
                                                     })}

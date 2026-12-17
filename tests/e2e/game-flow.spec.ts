@@ -123,6 +123,12 @@ test("a completed row scores and a topple ends the round", async ({ page }) => {
     }
     await expect(page.locator(".feedback")).toContainText("Completed");
     await expect(page.locator(".strip strong").nth(1)).toHaveText("5");
+    await button(page, "Undo").click();
+    await button(page, "Redo").click();
+    await expect(page.locator(".reward,.feedback")).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator(".strip strong").nth(1)).toHaveText("5");
+    await expect(page.locator(".reward,.feedback")).toHaveCount(0);
     await button(page, "Topple").click();
     await page.locator("select").selectOption("2");
     await button(page, "Confirm").click();
@@ -268,4 +274,80 @@ test("each die result faces up and is the most visible face", async ({ page }) =
         await expect(page.locator(".rolled .die")).toHaveCSS("perspective", "none");
         await button(page, "Undo").click();
     }
+});
+
+test("undo during a topple cancels the fall and cannot rewind the opening roll", async ({ page }) => {
+    await setup(page, "Real dice");
+    await button(page, "Alex").click();
+    await expect(button(page, "Undo")).toBeDisabled();
+    await button(page, "6").click();
+    await button(page, "Topple").click();
+    await button(page, "Confirm").click();
+    await page.keyboard.press("Control+z");
+    await expect(button(page, "Redo")).toBeEnabled();
+    await page.waitForTimeout(550);
+    await expect(button(page, "Undo")).toBeDisabled();
+    await expect(page.locator(".strip strong")).toHaveText(["0", "0", "0"]);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("storage restrictions and corrupt saves still permit setup", async ({ page }) => {
+    await page.goto("./");
+    await page.evaluate(() => {
+        localStorage.setItem("topple-game-state", JSON.stringify({ players: [], board: {} }));
+        localStorage.setItem("topple-game-config", JSON.stringify({ players: "invalid" }));
+    });
+    await page.reload();
+    await button(page, "Begin setup").click();
+    await expect(button(page, "Start Game")).toBeVisible();
+    await page.addInitScript(() =>
+        Object.defineProperty(window, "localStorage", {
+            get() {
+                throw new DOMException("Disabled", "SecurityError");
+            },
+        })
+    );
+    await setup(page, "Real dice");
+    await button(page, "Alex").click();
+    await expect(button(page, "6")).toBeVisible();
+});
+
+test("tied leaders share the win and profiles are updated once", async ({ page }) => {
+    await setup(page, "Real dice");
+    await button(page, "Alex").click();
+    await page.evaluate(() => {
+        const game = JSON.parse(localStorage.getItem("topple-game-state")!);
+        game.status = "gameEnd";
+        game.players.forEach((p: { score: number }, i: number) => (p.score = i < 2 ? 6 : 4));
+        localStorage.setItem("topple-game-state", JSON.stringify(game));
+    });
+    await page.reload();
+    await expect(page.locator(".results h1")).toHaveText("Alex, Player 2 tied for first place");
+    await page.reload();
+    await expect(page.locator(".results")).toContainText("Player 2 · 1 / 1");
+    await expect(page.locator(".results")).toContainText("Alex · 1 / 1");
+    await expect(page.locator(".results")).toContainText("Player 3 · 1 / 0");
+});
+
+test("opening ties announce a reroll for the tied players only", async ({ page }) => {
+    await setup(page, "App dice");
+    await page.evaluate(() => {
+        const rolls = [5, 5, 1, 0, 4];
+        const original = crypto.getRandomValues.bind(crypto);
+        Object.defineProperty(crypto, "getRandomValues", {
+            value: (values: Uint32Array) => {
+                if (values instanceof Uint32Array && values.length === 1 && rolls.length) {
+                    values[0] = rolls.shift()!;
+                    return values;
+                }
+                return original(values);
+            },
+        });
+    });
+    await expect(page.locator("button.starter")).toHaveCount(0);
+    await button(page, "Roll Dice for All Players").click();
+    await expect(page.getByRole("status")).toHaveText("Tie. Rolling again.");
+    await expect(page.locator(".starter .die")).toHaveCount(2);
+    await expect(page.locator(".controls h1")).toContainText("Player 2");
+    await expect(button(page, "Undo")).toBeDisabled();
 });

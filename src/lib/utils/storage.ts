@@ -1,4 +1,66 @@
+import { validateGameConfig } from "../game/validation";
+import { getLevelLayout } from "../game/board";
 import type { Game, GameConfig } from "../types/game";
+
+function validSave(game: Game): boolean {
+    if (
+        !game ||
+        !Array.isArray(game.players) ||
+        !validateGameConfig({
+            players: game.players,
+            playerCount: game.players.length,
+            victoryPoints: game.victoryPoints,
+        }).valid
+    )
+        return false;
+    if (
+        !["playing", "gameEnd", "roundEnd"].includes(game.status) ||
+        typeof game.id !== "string" ||
+        !Number.isInteger(game.roundNumber) ||
+        game.roundNumber < 1 ||
+        !Number.isInteger(game.currentPlayerIndex) ||
+        !game.players[game.currentPlayerIndex] ||
+        (game.diceRoll !== undefined && ![1, 2, 3, 4, 5, 6].includes(game.diceRoll))
+    )
+        return false;
+    const ids = new Set(game.players.map((p) => p.id));
+    if (
+        ids.size !== game.players.length ||
+        !game.players.every(
+            (p) =>
+                typeof p.id === "string" &&
+                Number.isFinite(p.score) &&
+                Number.isInteger(p.piecesRemaining) &&
+                p.piecesRemaining >= 0
+        )
+    )
+        return false;
+
+    const cells = game.board?.cells;
+    const levels = getLevelLayout();
+    return (
+        Array.isArray(cells) &&
+        cells.length === 5 &&
+        cells.every(
+            (row, i) =>
+                Array.isArray(row) &&
+                row.length === 5 &&
+                row.every(
+                    (cell, j) =>
+                        cell?.row === i &&
+                        cell.col === j &&
+                        cell.level === levels[i][j] &&
+                        Array.isArray(cell.stack) &&
+                        cell.stack.every(
+                            (piece) =>
+                                piece &&
+                                ids.has(piece.playerId) &&
+                                ["pink", "yellow", "orange", "purple"].includes(piece.color)
+                        )
+                )
+        )
+    );
+}
 
 const STORAGE_KEY = "topple-game-state";
 const CONFIG_STORAGE_KEY = "topple-game-config";
@@ -31,6 +93,8 @@ export function loadGame(): Game | null {
             return null;
         }
         const parsed = JSON.parse(serialized);
+        if (!validSave(parsed)) return null;
+        parsed.board.levelLayout = getLevelLayout();
         // Keep earlier totals and history, resume retired modes with board scoring.
         if (parsed.mode !== "physical") parsed.mode = "digital";
         // Restore Date objects from ISO strings
@@ -42,21 +106,33 @@ export function loadGame(): Game | null {
             parsed.log = [];
         } else {
             // Restore Date objects in log entries
-            parsed.log = parsed.log.map((entry: any) => ({
-                ...entry,
-                timestamp: entry.timestamp ? new Date(entry.timestamp) : new Date(),
-            }));
+            parsed.log = parsed.log
+                .filter(
+                    (entry: Game["log"][number]) =>
+                        entry &&
+                        typeof entry.message === "string" &&
+                        typeof entry.type === "string" &&
+                        (entry.playerName === undefined || typeof entry.playerName === "string") &&
+                        (entry.points === undefined || Number.isFinite(entry.points)) &&
+                        Number.isSafeInteger(entry.roundNumber) &&
+                        (!entry.lineIds ||
+                            (Array.isArray(entry.lineIds) && entry.lineIds.every((id) => typeof id === "string"))) &&
+                        (!entry.winnerNames ||
+                            (Array.isArray(entry.winnerNames) &&
+                                entry.winnerNames.every((name) => typeof name === "string"))) &&
+                        (!entry.position || !!parsed.board.cells[entry.position.row]?.[entry.position.col])
+                )
+                .map((entry: Game["log"][number]) => ({
+                    ...entry,
+                    timestamp: entry.timestamp ? new Date(entry.timestamp) : new Date(),
+                }));
         }
 
         // Restore dates in board cells (pieces)
-        if (parsed.board?.cells) {
-            for (const row of parsed.board.cells) {
-                for (const cell of row) {
-                    if (cell.stack) {
-                        for (const piece of cell.stack) {
-                            if (piece.placedAt) piece.placedAt = new Date(piece.placedAt);
-                        }
-                    }
+        for (const row of parsed.board.cells) {
+            for (const cell of row) {
+                for (const piece of cell.stack) {
+                    if (piece.placedAt) piece.placedAt = new Date(piece.placedAt);
                 }
             }
         }
@@ -75,17 +151,6 @@ export function clearGame(): void {
         localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
         console.error("Failed to clear game state:", error);
-    }
-}
-
-/**
- * Checks if a saved game exists
- */
-export function hasSavedGame(): boolean {
-    try {
-        return localStorage.getItem(STORAGE_KEY) !== null;
-    } catch {
-        return false;
     }
 }
 
@@ -113,21 +178,11 @@ export function loadGameConfig(): GameConfig | null {
             return null;
         }
         const config = JSON.parse(serialized) as GameConfig;
+        if (!Array.isArray(config?.players) || !validateGameConfig(config).valid) return null;
         if (config.mode !== "physical") config.mode = "digital";
         return config;
     } catch (error) {
         console.error("Failed to load game config:", error);
         return null;
-    }
-}
-
-/**
- * Clears game configuration from localStorage
- */
-export function clearGameConfig(): void {
-    try {
-        localStorage.removeItem(CONFIG_STORAGE_KEY);
-    } catch (error) {
-        console.error("Failed to clear game config:", error);
     }
 }

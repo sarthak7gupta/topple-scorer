@@ -189,20 +189,19 @@
         "status": "Manche : {{round}} | État : {{status}}",
         "players": "Joueurs : {{count}} | Points de Victoire : {{points}}",
         "keyboardShortcuts": "Raccourcis Clavier",
-        "shortcutMenu": "Cmd/Ctrl+/ - Ouvrir le menu",
+        "shortcutMenu": "Ouvrir le menu",
         "shortcutSound": "Activer/désactiver le son",
-        "shortcutRoll": "Espace ou Entrée - Lancer le dé",
-        "shortcutUndo": "U - Annuler",
-        "shortcutReset": "R - Réinitialiser la partie",
-        "shortcutClose": "Esc - Fermer les dialogues",
+        "shortcutRoll": "Lancer le dé virtuel à votre tour",
         "undoLastAction": "Annuler la Dernière Action",
         "cannotUndo": "Impossible d'annuler - aucune action à annuler",
         "redoLastAction": "Refaire la Dernière Action",
         "cannotRedo": "Impossible de refaire - aucune action à refaire",
         "resetGame": "Réinitialiser la Partie",
-        "resetConfirm": "Êtes-vous sûr de vouloir réinitialiser la partie ? Cela effacera tout le progrès et retournera à l'écran de configuration.",
+        "resetConfirm": "Réinitialiser la partie ? Votre progression sera effacée et vous reviendrez à l’accueil.",
         "resetConfirmTitle": "Confirmer la Réinitialisation",
-        "resetConfirmDescription": "Êtes-vous sûr de vouloir réinitialiser la partie ? Cette action ne peut pas être annulée."
+        "resetConfirmDescription": "Êtes-vous sûr de vouloir réinitialiser la partie ? Cette action ne peut pas être annulée.",
+        "playing": "En cours",
+        "rollKeys": "Espace ou Entrée"
     },
     "tutorial": {
         "close": "Fermer le tutoriel",
@@ -221,34 +220,28 @@
         },
         "rolling": {
             "title": "Lancer les Dés",
-            "content": "Cliquez sur l'icône de dé ou le bouton \"Lancer le Dé\" (ou appuyez sur Espace/Entrée) pour lancer. Le nombre détermine où vous pouvez placer les pièces."
+            "content": "Avec le dé virtuel, lancez pour tout le monde. Le meilleur résultat commence. Les ex æquo relancent automatiquement. Avec un vrai dé, touchez le premier joueur puis saisissez chaque résultat."
         },
         "placing": {
             "title": "Placer les Pièces",
-            "content": "Après avoir lancé, les cellules valides sont surlignées en bleu. Cliquez sur une cellule surlignée pour y placer votre pièce."
+            "content": "Posez une pièce sur le plateau puis touchez la même case en surbrillance à l’écran. Avec un 1, jouez au centre, de 2 à 5 au niveau indiqué et avec un 6 où vous voulez."
         },
         "scoring": {
             "title": "Marquage",
-            "content": "Marquez des points en complétant des rangées, en ajoutant à des rangées complétées ou en construisant des piles hautes (3+ pièces). Les scores se mettent à jour automatiquement."
+            "content": "Marquez des points en complétant une ligne de cinq, en ajoutant une pièce à une ligne pleine ou en empilant une quatrième pièce ou plus. Seule la couleur jouée compte."
         },
         "topples": {
             "title": "Effondrements",
-            "content": "Si les pièces tombent, cliquez sur \"Effondrement Survenu\". Le dernier joueur à avoir placé une pièce perd 10 points, et le joueur précédent gagne 3 points de bonus."
+            "content": "Touchez Effondrement et choisissez le responsable. Il perd 10 points et le joueur qui le précède dans l’ordre de jeu en gagne 3."
         },
         "controls": {
             "title": "Contrôles du Jeu",
-            "content": "Utilisez le bouton Menu pour annuler, réinitialiser et les paramètres. Raccourcis clavier : Espace/Entrée (lancer), U (annuler), R (réinitialiser), Esc (fermer les dialogues)."
+            "content": "Utilisez les flèches au-dessus du plateau pour annuler ou rétablir un coup. Le menu propose les réglages, les raccourcis et la réinitialisation. Réinitialiser efface la partie et vous ramène à l’accueil."
         },
         "analytics": {
             "title": "Analyses",
-            "content": "Consultez le Tableau de Bord des Analyses pour voir les fréquences de lancers de dés, les scores moyens et les statistiques de la partie."
+            "content": "Ouvrez le Journal de la Partie pour consulter les coups, les points et les statistiques du dé."
         }
-    },
-    "theme": {
-        "light": "Clair",
-        "dark": "Sombre",
-        "highContrast": "Contraste Élevé",
-        "selectTheme": "Sélectionner un Thème"
     },
     "language": {
         "selectLanguage": "Sélectionner une Langue",
@@ -276,28 +269,30 @@
         "numberOfPlayersDescription": "2 à 4. Recommandé pour les 6 ans et plus.",
         "preparation": "Préparation",
         "preparation1": "Installez le plateau TOPPLE sur une surface plane en plaçant le support dans la base et en équilibrant la tour TOPPLE sur le support.",
-        "preparation2": "Ajoutez les joueurs dans l'ordre où ils sont assis en cercle, assignez-leur des couleurs et donnez à chaque joueur toutes les pièces de jeu (12 pièces) de cette couleur. En cas de 2 joueurs, chaque joueur peut choisir 2 couleurs.",
+        "preparation2": "Inscrivez les joueurs dans l’ordre des places. Chaque couleur compte 12 pièces. À deux, attribuez deux couleurs par personne.",
         "preparation3": "Déterminez le nombre de points de victoire pour lesquels vous voulez jouer.",
         "preparation4": "Appuyez sur Démarrer le Jeu pour commencer.",
         "initialDiceRoll": "Premier Lancer de Dés",
-        "initialDiceRollDescription": "Appuyez sur Lancer les Dés pour lancer les dés et déterminer le joueur de départ. En cas d'égalité, nous relançons. Le plus grand résultat commence. Ensuite, le jeu continue dans le sens des aiguilles d'une montre.",
+        "initialDiceRollDescription": "Avec le dé virtuel, lancez pour tout le monde. Le meilleur résultat commence. Les ex æquo relancent automatiquement. Avec un vrai dé, touchez le premier joueur puis saisissez chaque résultat.",
         "duringGame": "Pendant le Jeu",
-        "duringGameDescription": "Pour chaque tour, lancez les dés en appuyant sur le bouton Lancer les Dés ou en appuyant sur la touche Espace ou Entrée. Ensuite, placez une pièce sur le plateau en cliquant sur un emplacement de placement valide. Si un joueur provoque un renversement, marquez-le en cliquant sur le bouton Renversement Survenu. Le dernier joueur à avoir placé une pièce perdra 10 points, et son joueur précédent gagnera 3 points.",
+        "duringGameDescription": "Posez une pièce sur le plateau puis touchez la même case en surbrillance à l’écran. Avec un 1, jouez au centre, de 2 à 5 au niveau indiqué et avec un 6 où vous voulez.",
         "scoring": "Marquage des Points",
         "scoring1Title": "1. Complétion de Rangée",
-        "scoring1Description": "Si vous placez une pièce qui complète une rangée de cinq pièces dans n'importe quelle direction (horizontalement, verticalement ou diagonalement), vous marquez 3 points pour compléter la rangée plus 1 point pour chaque pièce de jeu de votre couleur qui surmonte chaque autre pile dans cette rangée, et non toutes les autres rangées.",
+        "scoring1Description": "Occupez la dernière case libre d’une ligne de cinq horizontale, verticale ou diagonale. Marquez 3 points plus 1 par pile dont le sommet est de la couleur jouée, y compris la pièce que vous venez de poser.",
         "scoring2Title": "2. Ajout à une Rangée Complétée",
-        "scoring2Description": "Si vous ajoutez une pièce à une rangée complétée de cinq, vous marquez 1 point pour chaque pièce de votre couleur qui surmonte chaque pile dans cette rangée, et non toutes les autres rangées.",
+        "scoring2Description": "Ajoutez une pièce à une ligne complète de cinq pour marquer 1 point par pile de cette ligne dont le sommet est de la couleur jouée.",
         "scoring3Title": "3. Pile Haute",
-        "scoring3Description": "Si vous ajoutez une pièce à une pile qui a déjà trois pièces ou plus de hauteur, vous marquez 1 point pour chaque pièce de votre couleur dans cette pile, et non dans une autre pile.",
+        "scoring3Description": "À partir de la quatrième pièce, marquez 1 point pour chaque pièce de la couleur jouée, quelle que soit sa position dans cette pile.",
         "scoring4Title": "4. Marquage Multiple",
-        "scoring4Description": "Vous pouvez marquer plusieurs points si vous placez une pièce qui complète ou ajoute à plus d'une rangée, ou qui s'empile à plus de trois de hauteur et complète ou ajoute à une rangée. La pièce que vous jouez qui est commune à différentes rangées ou à une pile et une rangée, est comptée pour chaque rangée et/ou pile.",
+        "scoring4Description": "Comptez séparément chaque ligne passant par la case jouée et ajoutez les points éventuels de la pile.",
         "remember": "Rappelez-vous",
         "remember1": "Les joueurs ne peuvent pas toucher le plateau TOPPLE ou aucune des pièces déjà placées sur le plateau.",
-        "remember2": "Si vous renversez accidentellement le plateau ou la table et provoquez un renversement, que ce soit votre tour ou non, vous perdez 10 points.",
-        "remember3": "Cherchez plusieurs possibilités de marquage !",
+        "remember2": "Touchez Effondrement et choisissez le responsable. Il perd 10 points et le joueur qui le précède dans l’ordre de jeu en gagne 3.",
         "winning": "Gagner le Jeu",
-        "winningDescription": "Un tour se termine lorsqu'un renversement s'est produit ou lorsque toutes les pièces ont été jouées. Si un renversement ne s'est pas produit pendant un tour, les pièces sont retirées du plateau et le marquage et le jeu continuent. Même si un joueur atteint le nombre requis de points pendant un tour, le jeu n'est pas terminé jusqu'à ce que toutes les pièces aient été jouées ou qu'un renversement se soit produit. Si plus d'un joueur atteint le nombre requis de points à ce moment-là, le joueur avec le plus grand nombre de points totaux gagne."
+        "winningDescription": "La manche se termine dès que la tour tombe ou que la dernière pièce est jouée. Les scores se cumulent. Si le seuil est atteint en fin de manche, le meilleur score gagne. Les premiers ex æquo partagent la victoire.",
+        "playedColor": "À deux joueurs, seule la couleur jouée ce tour-ci compte.",
+        "lastPiece": "Si toutes les pièces sont jouées sans effondrement lors d’une manche avec lancers de dé, la personne qui a posé la dernière pièce perd 3 points.",
+        "boardControls": "Faites glisser pour tourner le plateau 3D. Pincez l’écran ou utilisez la molette pour zoomer. Passez en 2D pour voir le plateau de dessus. Consultez les points dans le Journal de la Partie."
     },
     "new": {
         "group": "2 à 4 joueurs · Un appareil",
@@ -326,6 +321,23 @@
         "wins": "Victoires",
         "history": "Totaux par manche",
         "comeback": "Remontée",
-        "games": "Parties"
+        "games": "Parties",
+        "diceLabel": "Dé indiquant {{value}}",
+        "tieRoll": "Égalité. Nouveau lancer.",
+        "tiedWinners": "{{names}} se partagent la première place",
+        "boardLabel": "Plateau de jeu",
+        "switchView": "Passer à la vue {{view}}"
+    },
+    "validation": {
+        "count": "Choisissez de 2 à 4 joueurs.",
+        "length": "{{expected}} joueurs attendus, {{actual}} inscrits.",
+        "goal": "Saisissez un entier entre 1 et 9 007 199 254 740 991.",
+        "name": "Saisissez un nom.",
+        "color": "Couleur incorrecte ({{color}}).",
+        "second": "Deuxième couleur incorrecte ({{color}}).",
+        "distinct": "Choisissez deux couleurs différentes.",
+        "usedColor": "La couleur {{color}} est déjà prise.",
+        "order": "L’ordre doit être compris entre 0 et 3.",
+        "usedOrder": "La position {{order}} est déjà prise."
     }
 }

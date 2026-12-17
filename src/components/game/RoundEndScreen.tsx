@@ -1,10 +1,11 @@
+import { formatLogEntry } from "../../i18n/logs";
 import { useTranslation } from "react-i18next";
 import { useGameState } from "../../hooks/useGameState";
 import { ScoreDisplay } from "./ScoreDisplay";
 import { Button } from "../ui/button";
 import { GameLog } from "./GameLog";
 export function RoundEndScreen() {
-    const { t } = useTranslation(),
+    const { t, i18n } = useTranslation(),
         { game, startNewRound } = useGameState();
     if (game?.status !== "roundEnd") return null;
     return (
@@ -16,7 +17,7 @@ export function RoundEndScreen() {
                 <p className="tumble">
                     {game.log
                         .slice(-3, -1)
-                        .map((e) => e.message)
+                        .map((e) => formatLogEntry(e, i18n.language))
                         .join(" · ")}
                 </p>
             )}

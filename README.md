@@ -28,6 +28,8 @@ A single move can score for more than one row and a tall stack. Rows run horizon
 
 For example, completing a row with your color on top of three stacks earns 6 points. If the move also adds a fourth piece to a stack containing two of your color after placement, you earn another 2 points.
 
+In a two-player game, topple adjustments go to each affected player’s most recently played color in the round. Before their first move, the app uses their primary color. If players tie for the highest score at or above the target, they share the win.
+
 ## Saves and offline play
 
 Games and preferences live in the current browser's local storage. There is no account or server-side database. Use the same browser, device and site address to resume a game. Clearing site data removes the save.

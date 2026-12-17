@@ -69,11 +69,6 @@
     body {
         @apply bg-background font-sans text-foreground antialiased;
         margin: 0;
-        background-image:
-            radial-gradient(1200px 600px at 50% -10%, hsl(40 70% 98%) 0%, transparent 70%),
-            radial-gradient(900px 500px at 100% 100%, hsl(224 60% 88% / 0.55) 0%, transparent 70%),
-            radial-gradient(700px 500px at 0% 90%, hsl(330 80% 90% / 0.45) 0%, transparent 70%);
-        background-attachment: fixed;
     }
 
     h1,
@@ -340,8 +335,8 @@ body {
 .setup header button,
 .playerRow button:not([role]),
 .tabletop header button {
-    min-height: 40px;
-    min-width: 36px;
+    min-height: 44px;
+    min-width: 44px;
     display: grid;
     place-items: center;
 }
@@ -385,7 +380,7 @@ button:disabled:not(.starter, .precision button, .boardScene button) {
     font-weight: bold;
     overflow-wrap: anywhere;
 }
-.starter span {
+.starter > span {
     margin-left: auto;
     animation: pop 0.5s;
 }
@@ -477,7 +472,7 @@ button:disabled:not(.starter, .precision button, .boardScene button) {
     container-type: size;
     display: grid;
     place-items: center;
-    background: radial-gradient(ellipse, #fffdf8, color-mix(in srgb, var(--turn) 14%, #f5eddb)) !important;
+    background: radial-gradient(ellipse, #fffdf8, color-mix(in srgb, var(--turn) 14%, #f5eddb));
     border: 1px solid #e6d7c4;
 }
 .boardScene > div {
@@ -609,10 +604,6 @@ button:disabled:not(.starter, .precision button, .boardScene button) {
     .strip strong {
         font-size: 26px;
     }
-    .tabletop header button {
-        width: 34px;
-        min-width: 32px;
-    }
 }
 @media (max-width: 767px) {
     .home header strong {
@@ -666,18 +657,22 @@ button:disabled:not(.starter, .precision button, .boardScene button) {
     }
 }
 @media (max-width: 370px) {
-    .playerRow button:not([role]) {
-        min-width: 26px;
+    .playerRow {
+        gap: 2px;
+    }
+    .tabletop header {
+        gap: 2px;
+    }
+    .tabletop header strong {
+        display: none;
     }
     .playerRow [role="combobox"] {
-        width: 42px;
+        width: 44px;
     }
     .setup {
         padding: 10px;
     }
-    .tabletop header strong {
-        font-size: 20px;
-    }
+
     .strip b {
         font-size: 12px;
     }
@@ -821,7 +816,7 @@ button:disabled:not(.starter, .precision button, .boardScene button) {
         padding: 10px;
     }
     .tabletop {
-        grid-template-rows: 40px 44px auto;
+        grid-template-rows: 44px 44px auto;
     }
     .tabletop .controls button {
         min-height: 34px;
@@ -835,10 +830,6 @@ button:disabled:not(.starter, .precision button, .boardScene button) {
     .tabletop header strong {
         font-size: 18px;
         margin: 0;
-    }
-    .tabletop header button {
-        min-width: 26px;
-        width: 30px;
     }
 }
 .precision {

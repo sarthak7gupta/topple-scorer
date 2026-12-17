@@ -1,3 +1,4 @@
+import { formatLogEntry } from "../../i18n/logs";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { History, Undo2, Redo2, Dices, Trophy, TriangleAlert } from "lucide-react";
@@ -18,6 +19,7 @@ import { Dice3D } from "./Dice3D";
 export function Table() {
     const {
         game,
+        freshMove,
         currentPlayer: p,
         undo,
         redo,
@@ -28,7 +30,7 @@ export function Table() {
         selectedColor,
         setSelectedColor,
     } = useGameState();
-    const { t } = useTranslation(),
+    const { t, i18n } = useTranslation(),
         { playSound } = useSound();
 
     const [toss, setToss] = useState<{ game: Game; value: DiceRoll } | null>(null);
@@ -47,7 +49,7 @@ export function Table() {
     }, [toss, game, p, dispatch]);
 
     const [toppleOpen, openTopple] = useState(false);
-    const [falling, setFalling] = useState<string | null>(null);
+    const [falling, setFalling] = useState<{ game: Game; playerId: string } | null>(null);
     const [cause, setCause] = useState(0);
     const [large, setLarge] = useState(false);
     const [awake, setAwake] = useState(false);
@@ -77,18 +79,25 @@ export function Table() {
     }, [awake, t]);
     useEffect(() => {
         if (!falling) return;
-        const timer = setTimeout(() => triggerTopple(falling), 480);
+        if (game !== falling.game) {
+            setFalling(null);
+            return;
+        }
+        const timer = setTimeout(() => triggerTopple(falling.playerId), 480);
         return () => clearTimeout(timer);
-    }, [falling, triggerTopple]);
+    }, [falling, game, triggerTopple]);
+    // A saved or previously rendered move must not replay when returning from home.
+    const [initialGame] = useState(game);
+    const showMove = freshMove && game !== initialGame;
     const log = game?.log;
     useEffect(() => {
-        if (!log) return;
+        if (!log || !showMove) return;
         const last = log[log.length - 1];
         if (last?.type === "score") playSound("score");
         if (buzz && ["placement", "score"].includes(last?.type)) navigator.vibrate?.(35);
-        // Feedback belongs to the move, not to changes in preferences.
+        // Changing preferences must not replay feedback.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [log]);
+    }, [log, showMove]);
     if (!game || !p) return null;
     const roll = game.diceRoll,
         players = game.players;
@@ -98,7 +107,7 @@ export function Table() {
         for (let i = game.log.length - 1; i >= 0; i--) {
             const event = game.log[i];
             if (event.type !== "score" || event.playerId !== last.playerId) break;
-            feedback.unshift(event.message);
+            feedback.unshift(formatLogEntry(event, i18n.language));
         }
     }
     const roundLog = game.log.filter((e) => e.roundNumber === game.roundNumber);
@@ -159,7 +168,7 @@ export function Table() {
                 ))}
             </div>
             <div className="playarea">
-                <Board>
+                <Board freshMove={showMove}>
                     {toss && (
                         <div className="turn-toss" aria-hidden="true">
                             <div className="toss-flight">
@@ -232,7 +241,7 @@ export function Table() {
                                 {t(toss ? "dice.rolling" : "dice.rollDice")}
                             </Button>
                         )}
-                        {last?.type === "score" && (
+                        {showMove && last?.type === "score" && (
                             <p key={last.id} className="feedback" role="status">
                                 {feedback.join(" · ")}
                             </p>
@@ -275,7 +284,8 @@ export function Table() {
                                         variant="destructive"
                                         onClick={() => {
                                             playSound("topple");
-                                            setFalling(players[cause].id);
+                                            openTopple(false);
+                                            setFalling({ game, playerId: players[cause].id });
                                         }}
                                     >
                                         {t("common.confirm")}
@@ -317,7 +327,7 @@ export function Table() {
                                             ) : (
                                                 <Trophy size={15} />
                                             )}
-                                            <span>{entry.message}</span>
+                                            <span>{formatLogEntry(entry, i18n.language)}</span>
                                         </li>
                                     );
                                 })}

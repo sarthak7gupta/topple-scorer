@@ -12,6 +12,7 @@ export function InitialDiceRoll() {
         { t } = useTranslation(),
         { playSound } = useSound();
     const [rolls, setRolls] = useState<{ playerId: string; roll: number }[]>([]);
+    const [reroll, setReroll] = useState(0);
     const [rolling, setRolling] = useState(false);
     useEffect(() => {
         if (!rolls.length) return;
@@ -23,11 +24,14 @@ export function InitialDiceRoll() {
         if (!rolls.length) return;
         const tied = rolls.filter((r) => r.roll === Math.max(...rolls.map((p) => p.roll)));
         const timer = setTimeout(() => {
-            if (tied.length > 1) setRolls(tied.map((r) => ({ ...r, roll: rollDice() })));
-            else dispatch({ type: "INITIAL_DICE_ROLL", payload: { rolls } });
+            if (tied.length > 1) {
+                playSound("dice");
+                setReroll((n) => n + 1);
+                setRolls(tied.map((r) => ({ ...r, roll: rollDice() })));
+            } else dispatch({ type: "INITIAL_DICE_ROLL", payload: { rolls } });
         }, 1450);
         return () => clearTimeout(timer);
-    }, [rolls, dispatch]);
+    }, [rolls, dispatch, playSound]);
     if (!game) return null;
     const auto = game.mode !== "physical";
     return (
@@ -39,15 +43,8 @@ export function InitialDiceRoll() {
             <p>{t(auto ? "initialRoll.description" : "new.choose")}</p>
             {game.players.map((p) => {
                 const r = rolls.find((r) => r.playerId === p.id);
-                return (
-                    <button
-                        key={p.id}
-                        disabled={auto}
-                        className="starter"
-                        onClick={() =>
-                            dispatch({ type: "INITIAL_DICE_ROLL", payload: { rolls: [{ playerId: p.id, roll: 6 }] } })
-                        }
-                    >
+                const content = (
+                    <>
                         <i className="chip" style={{ backgroundColor: `var(--${p.color}-piece)` }} />
                         {p.name}
                         {r && (
@@ -55,9 +52,25 @@ export function InitialDiceRoll() {
                                 <Dice3D size={32} value={r.roll} isRolling={rolling} />
                             </span>
                         )}
+                    </>
+                );
+                return auto ? (
+                    <div key={p.id} className="starter">
+                        {content}
+                    </div>
+                ) : (
+                    <button
+                        key={p.id}
+                        className="starter"
+                        onClick={() =>
+                            dispatch({ type: "INITIAL_DICE_ROLL", payload: { rolls: [{ playerId: p.id, roll: 6 }] } })
+                        }
+                    >
+                        {content}
                     </button>
                 );
             })}
+            {auto && <div role="status">{reroll > 0 && <span key={reroll}>{t("new.tieRoll")}</span>}</div>}
             {auto && (
                 <Button
                     disabled={!!rolls.length}

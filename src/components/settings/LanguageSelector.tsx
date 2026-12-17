@@ -15,7 +15,11 @@ export function LanguageSelector() {
 
     const handleLanguageChange = (langCode: string) => {
         i18n.changeLanguage(langCode);
-        localStorage.setItem("topple-language", langCode);
+        try {
+            localStorage.setItem("topple-language", langCode);
+        } catch {
+            /* Keep the language in memory. */
+        }
     };
 
     const currentLanguage = languages.find((lang) => lang.code === i18n.language) || languages[0];
@@ -32,7 +36,7 @@ export function LanguageSelector() {
                     className="w-full text-foreground"
                     aria-label={t("language.selectLanguage")}
                 >
-                    <SelectValue aria-label={`${currentLanguage.name} selected`} className="text-foreground">
+                    <SelectValue aria-label={currentLanguage.name} className="text-foreground">
                         <div className="flex items-center gap-2">
                             <span className="text-lg">{currentLanguage.flag}</span>
                             <span>{currentLanguage.name}</span>

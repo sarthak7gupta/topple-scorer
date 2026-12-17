@@ -9,5 +9,5 @@ export default defineConfig({
     use: { baseURL, channel: process.env.CHROME_CHANNEL, trace: "retain-on-failure" },
     webServer: process.env.TOPPLE_URL
         ? undefined
-        : { command: "npm run dev -- --port 5173 --strictPort", url: baseURL, reuseExistingServer: !process.env.CI },
+        : { command: "pnpm run dev -- --port 5173 --strictPort", url: baseURL, reuseExistingServer: !process.env.CI },
 });

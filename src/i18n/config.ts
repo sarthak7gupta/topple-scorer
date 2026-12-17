@@ -14,7 +14,12 @@ const resources = {
 
 // Get saved language from localStorage or detect from browser
 const getInitialLanguage = (): string => {
-    const saved = localStorage.getItem("topple-language");
+    let saved: string | null = null;
+    try {
+        saved = localStorage.getItem("topple-language");
+    } catch {
+        /* Browser storage can be disabled. */
+    }
     if (saved && resources[saved as keyof typeof resources]) {
         return saved;
     }
@@ -28,6 +33,9 @@ const getInitialLanguage = (): string => {
     return "en"; // Default to English
 };
 
+i18n.on("languageChanged", (language) => {
+    document.documentElement.lang = language;
+});
 i18n.use(initReactI18next).init({
     resources,
     lng: getInitialLanguage(),

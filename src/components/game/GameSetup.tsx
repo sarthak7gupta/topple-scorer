@@ -26,7 +26,14 @@ export function GameSetup({ back }: { back?: () => void }) {
     const [goal, setGoal] = useState(String(saved?.victoryPoints ?? 100));
     const [mode, setMode] = useState<GameConfig["mode"]>(saved?.mode ?? "digital");
     const [errors, setErrors] = useState<string[]>([]);
-    const [tutorial, setTutorial] = useState(false);
+    function editPlayers(next: PlayerConfig[]) {
+        setErrors([]);
+        setPlayers(next);
+    }
+    function editGoal(value: string) {
+        setErrors([]);
+        setGoal(value);
+    }
     const count = players.length;
     const extras = colors.filter((c) => !players.some((p) => p.color === c));
     const pair = count === 2;
@@ -43,12 +50,12 @@ export function GameSetup({ back }: { back?: () => void }) {
                 order: list.length,
                 color2: undefined,
             });
-        setPlayers(list);
+        editPlayers(list);
     }
     function move(i: number, j: number) {
         const list = [...players];
         list.splice(j, 0, ...list.splice(i, 1));
-        setPlayers(list);
+        editPlayers(list);
     }
     function start() {
         const config: GameConfig = {
@@ -63,26 +70,34 @@ export function GameSetup({ back }: { back?: () => void }) {
                 color2: pair ? secondary(i) : undefined,
             })),
         };
-        const result = validateGameConfig(config);
+        const result = validateGameConfig(config, t);
         if (!result.valid) return setErrors(result.errors);
         saveGameConfig(config);
         setupGame(config);
     }
     return (
         <main className="setup panel">
-            {tutorial && <Tutorial onClose={() => setTutorial(false)} />}
             <header>
                 <button onClick={back} aria-label={t("common.previous")}>
                     <ArrowLeft />
                 </button>
                 <h1>{t("setup.title")}</h1>
-                <button aria-label={t("setup.showTutorial")} onClick={() => setTutorial(true)}>
-                    <HelpCircle />
-                </button>
+                <Tutorial>
+                    <button aria-label={t("setup.showTutorial")}>
+                        <HelpCircle />
+                    </button>
+                </Tutorial>
             </header>
             <div className="choices">
                 {(["digital", "physical"] as const).map((m) => (
-                    <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
+                    <button
+                        key={m}
+                        aria-pressed={mode === m}
+                        onClick={() => {
+                            setErrors([]);
+                            setMode(m);
+                        }}
+                    >
                         {t("new." + m)}
                     </button>
                 ))}
@@ -110,8 +125,10 @@ export function GameSetup({ back }: { back?: () => void }) {
                                 type="number"
                                 id="victoryPoints"
                                 min="1"
+                                max={Number.MAX_SAFE_INTEGER}
+                                step="1"
                                 value={goal}
-                                onChange={(e) => setGoal(e.target.value)}
+                                onChange={(e) => editGoal(e.target.value)}
                             />
                         )}
                     </label>
@@ -119,7 +136,7 @@ export function GameSetup({ back }: { back?: () => void }) {
             </div>
             <div className="flex gap-2 justify-end">
                 {[50, 100, 150].map((n) => (
-                    <button key={n} className="rounded-xl bg-secondary px-4 py-1" onClick={() => setGoal(String(n))}>
+                    <button key={n} className="rounded-xl bg-secondary px-4 py-1" onClick={() => editGoal(String(n))}>
                         {n}
                     </button>
                 ))}
@@ -129,12 +146,14 @@ export function GameSetup({ back }: { back?: () => void }) {
                     className="playerRow"
                     key={i}
                     draggable
-                    onDragStart={(e) => e.dataTransfer.setData("text/plain", String(i))}
+                    onDragStart={(e) => e.dataTransfer.setData("application/x-topple-player", String(i))}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
                         e.preventDefault();
-                        const from = Number(e.dataTransfer.getData("text/plain"));
-                        if (players[from]) move(from, i);
+                        const data = e.dataTransfer.getData("application/x-topple-player");
+                        if (!/^[0-3]$/.test(data)) return;
+                        const from = Number(data);
+                        if (from !== i && from < count) move(from, i);
                     }}
                 >
                     {(["color", "color2"] as const).slice(0, pair ? 2 : 1).map((key) => {
@@ -153,7 +172,7 @@ export function GameSetup({ back }: { back?: () => void }) {
                                         else if (q.color2 === v) q.color2 = color;
                                     }
                                     list[i][key] = v as PlayerColor;
-                                    setPlayers(list);
+                                    editPlayers(list);
                                 }}
                             >
                                 <SelectTrigger
@@ -178,7 +197,7 @@ export function GameSetup({ back }: { back?: () => void }) {
                         maxLength={24}
                         value={p.name}
                         onChange={(e) =>
-                            setPlayers(players.map((q, j) => (j === i ? { ...p, name: e.target.value } : q)))
+                            editPlayers(players.map((q, j) => (j === i ? { ...p, name: e.target.value } : q)))
                         }
                     />
                     {[ArrowUp, ArrowDown].map((Icon, k) => (

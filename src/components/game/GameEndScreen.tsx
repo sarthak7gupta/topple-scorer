@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next";
 import { Share2, Trophy } from "lucide-react";
 import { useGameState } from "../../hooks/useGameState";
 import { Button } from "../ui/button";
-import { determineWinner } from "../../lib/game/round";
+import { determineWinners } from "../../lib/game/round";
 import type { Game } from "../../lib/types/game";
 import { GameLog } from "./GameLog";
 
 function records(game: Game) {
-    const winner = determineWinner(game);
+    const winners = determineWinners(game);
     return game.players.map((player) => {
         const normalized = player.name.trim().toLowerCase();
         const sharedName = game.players.filter((p) => p.name.trim().toLowerCase() === normalized).length > 1;
@@ -16,7 +16,11 @@ function records(game: Game) {
         try {
             const previous = JSON.parse(localStorage.getItem(key) ?? '{"games":0,"wins":0}');
             if (previous.id === game.id) return previous;
-            const next = { games: previous.games + 1, wins: previous.wins + Number(player === winner), id: game.id };
+            const next = {
+                games: previous.games + 1,
+                wins: previous.wins + Number(winners.includes(player)),
+                id: game.id,
+            };
             localStorage.setItem(key, JSON.stringify(next));
             return next;
         } catch {
@@ -65,6 +69,7 @@ function highlights(game: Game) {
 }
 
 async function share(game: Game) {
+    const winners = determineWinners(game);
     const canvas = document.createElement("canvas");
     canvas.width = 1000;
     canvas.height = 900;
@@ -86,7 +91,7 @@ async function share(game: Game) {
             ctx.fill();
             ctx.fillStyle = "#221e31";
             ctx.font = "bold 52px Fredoka, sans-serif";
-            ctx.fillText((i === 0 ? "🏆 " : "") + p.name, 170, y + 17, 550);
+            ctx.fillText((winners.includes(p) ? "🏆 " : "") + p.name, 170, y + 17, 550);
             ctx.fillText(String(p.score), 780, y + 17, 160);
         });
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
@@ -115,17 +120,27 @@ export function GameEndScreen() {
         if (game?.status === "gameEnd") setStats(records(game));
     }, [game]);
     if (game?.status !== "gameEnd") return null;
+    const winners = determineWinners(game);
     const ranking = [...game.players].sort((a, b) => b.score - a.score);
     const { rounds, best, name, most, fallen, recovery, comeback } = highlights(game);
     return (
         <main className="results panel">
             <Trophy className="mx-auto text-primary" size={42} />
-            <h1>{t("gameEnd.winner", { name: ranking[0].name })}</h1>
+            <h1>
+                {winners.length > 1
+                    ? t("new.tiedWinners", { names: winners.map((p) => p.name).join(", ") })
+                    : t("gameEnd.winner", { name: ranking[0].name })}
+            </h1>
             <div className="podium">
                 {ranking.map((p, i) => (
                     <div key={p.id} style={{ order: [2, 1, 3, 4][i] }}>
                         <b>{p.name}</b>
-                        <strong style={{ backgroundColor: "var(--" + p.color + "-piece)", height: 115 - i * 20 }}>
+                        <strong
+                            style={{
+                                backgroundColor: "var(--" + p.color + "-piece)",
+                                height: 115 - ranking.findIndex((q) => q.score === p.score) * 20,
+                            }}
+                        >
                             {p.score}
                         </strong>
                     </div>

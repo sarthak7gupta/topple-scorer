@@ -25,8 +25,14 @@ export interface Piece {
     roundNumber: number;
 }
 
+interface ScoreDetails {
+    /** Completed line identifiers from getAllCompletedRows. */
+    lineIds?: string[];
+    stackHeight?: number;
+}
+
 // Score event
-export interface ScoreEvent {
+export interface ScoreEvent extends ScoreDetails {
     id: string;
     playerId: string;
     points: number;
@@ -36,33 +42,17 @@ export interface ScoreEvent {
     details?: string;
 }
 
-// Placement action
-export interface Placement {
-    row: number;
-    col: number;
-    pieceId: string;
-    playerId: string;
-    color: PlayerColor;
-    timestamp: Date;
-}
-
-// Turn entity
-export interface Turn {
-    id: string;
-    playerId: string;
-    roundNumber: number;
-    diceRoll: number;
-    placement?: Placement;
-    scoreEvents: ScoreEvent[];
-    startedAt: Date;
-    completedAt?: Date;
-}
-
 // Game log entry
-export interface GameLogEntry {
+export interface GameLogEntry extends ScoreDetails {
     id: string;
     type: "score" | "placement" | "topple" | "round_start" | "round_end" | "dice_roll" | "game_end";
+    /** English fallback for older clients and unrecognized events. */
     message: string;
+    diceRoll?: DiceRoll;
+    reason?: ScoreReason | "last_piece_penalty";
+    toppleOccurred?: boolean;
+    winnerNames?: string[];
+    winningScore?: number;
     playerId?: string;
     playerName?: string;
     points?: number;

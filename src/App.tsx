@@ -17,7 +17,7 @@ const homePath = import.meta.env.BASE_URL;
 const scorerPath = homePath + "app";
 
 function isHome() {
-    return location.pathname !== scorerPath && location.pathname !== scorerPath + "/";
+    return ![scorerPath, scorerPath + "/", scorerPath + "/index.html"].includes(location.pathname);
 }
 
 function GameContent() {

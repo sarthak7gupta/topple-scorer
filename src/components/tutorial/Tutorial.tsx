@@ -1,125 +1,46 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { ChevronRight, ChevronLeft } from "lucide-react";
 import { Button } from "../ui/button";
-import { X, ChevronRight, ChevronLeft } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 
-interface TutorialStep {
-    titleKey: string;
-    contentKey: string;
-    target?: string; // CSS selector for element to highlight
-}
+const steps = ["welcome", "setup", "rolling", "placing", "scoring", "topples", "controls", "analytics"];
 
-const tutorialStepKeys: TutorialStep[] = [
-    {
-        titleKey: "tutorial.welcome.title",
-        contentKey: "tutorial.welcome.content",
-    },
-    { titleKey: "tutorial.setup.title", contentKey: "tutorial.setup.content" },
-    {
-        titleKey: "tutorial.rolling.title",
-        contentKey: "tutorial.rolling.content",
-    },
-    {
-        titleKey: "tutorial.placing.title",
-        contentKey: "tutorial.placing.content",
-    },
-    {
-        titleKey: "tutorial.scoring.title",
-        contentKey: "tutorial.scoring.content",
-    },
-    {
-        titleKey: "tutorial.topples.title",
-        contentKey: "tutorial.topples.content",
-    },
-    {
-        titleKey: "tutorial.controls.title",
-        contentKey: "tutorial.controls.content",
-    },
-    {
-        titleKey: "tutorial.analytics.title",
-        contentKey: "tutorial.analytics.content",
-    },
-];
-
-interface TutorialProps {
-    onClose: () => void;
-}
-
-export function Tutorial({ onClose }: Readonly<TutorialProps>) {
+export function Tutorial({ children }: { children: ReactElement }) {
     const { t } = useTranslation();
-    const [currentStep, setCurrentStep] = useState(0);
-
-    const totalSteps = tutorialStepKeys.length;
-
-    const nextStep = () => {
-        if (currentStep < totalSteps - 1) {
-            setCurrentStep(currentStep + 1);
-        } else {
-            onClose();
-        }
-    };
-
-    const prevStep = () => {
-        if (currentStep > 0) {
-            setCurrentStep(currentStep - 1);
-        }
-    };
-
-    const currentTutorial = tutorialStepKeys[currentStep];
-    const title = t(currentTutorial.titleKey);
-    const content = t(currentTutorial.contentKey);
+    const [open, setOpen] = useState(false);
+    const [index, setIndex] = useState(0);
+    const step = steps[index];
+    const last = index === steps.length - 1;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <Card className="max-w-2xl w-full">
-                <CardHeader>
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <CardTitle>{t("tutorial.titlePrefix", { title })}</CardTitle>
-                            <CardDescription>
-                                {t("tutorial.step", {
-                                    current: currentStep + 1,
-                                    total: totalSteps,
-                                })}
-                            </CardDescription>
-                        </div>
-                        <Button variant="ghost" size="sm" onClick={onClose} aria-label={t("tutorial.close")}>
-                            <X className="w-4 h-4" />
-                        </Button>
-                    </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <p className="text-lg">{content}</p>
-
-                    <div className="flex justify-between items-center pt-4">
-                        <Button variant="outline" onClick={prevStep} disabled={currentStep === 0}>
-                            <ChevronLeft className="w-4 h-4 mr-2" />
-                            {t("tutorial.previous")}
-                        </Button>
-
-                        <div className="flex gap-2">
-                            {tutorialStepKeys.map((step, index) => (
-                                <div
-                                    key={step.titleKey}
-                                    className={`w-2 h-2 rounded-full ${
-                                        index === currentStep ? "bg-primary" : "bg-border"
-                                    }`}
-                                    aria-label={t("tutorial.step", {
-                                        current: index + 1,
-                                        total: totalSteps,
-                                    })}
-                                />
-                            ))}
-                        </div>
-
-                        <Button onClick={nextStep}>
-                            {currentStep === totalSteps - 1 ? t("tutorial.finish") : t("tutorial.next")}
-                            {currentStep < totalSteps - 1 && <ChevronRight className="w-4 h-4 ml-2" />}
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                if (next) setIndex(0);
+                setOpen(next);
+            }}
+        >
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
+                <DialogHeader aria-live="polite" aria-atomic="true">
+                    <DialogTitle>{t("tutorial.titlePrefix", { title: t(`tutorial.${step}.title`) })}</DialogTitle>
+                    <DialogDescription>
+                        {t("tutorial.step", { current: index + 1, total: steps.length })}
+                        <span className="block pt-4 text-lg text-foreground">{t(`tutorial.${step}.content`)}</span>
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="flex flex-wrap justify-between gap-2">
+                    <Button variant="outline" onClick={() => setIndex(index - 1)} disabled={index === 0}>
+                        <ChevronLeft aria-hidden className="w-4 h-4 mr-2" />
+                        {t("tutorial.previous")}
+                    </Button>
+                    <Button onClick={() => (last ? setOpen(false) : setIndex(index + 1))}>
+                        {t(last ? "tutorial.finish" : "tutorial.next")}
+                        {!last && <ChevronRight aria-hidden className="w-4 h-4 ml-2" />}
+                    </Button>
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }

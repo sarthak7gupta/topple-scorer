@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import type { Cell as CellType } from "../../lib/types/board";
 import { Cylinder } from "./Cylinder";
 import { PieceStack, type BoardView } from "./PieceStack";
@@ -9,7 +8,8 @@ interface CellProps {
     readonly isValid: boolean;
     readonly onClick: () => void;
     readonly disabled?: boolean;
-    readonly onFocus?: () => void;
+    readonly onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>;
+    readonly label: string;
     readonly cellRef?: (el: HTMLButtonElement | null) => void;
     /** Current camera angle, so pieces can face the viewer. */
     readonly view: BoardView;
@@ -25,21 +25,13 @@ const MAX_LEVEL = 5;
 /** The tower peaks in the middle: level 1 (center) is tallest, level 5 (corners) lowest. */
 const cupHeight = (level: number) => `calc(${TRAY_THICKNESS} + ${LEVEL_STEP} * ${MAX_LEVEL - level})`;
 
-export function Cell({ scored, cell, isValid, onClick, disabled, onFocus, cellRef, view }: CellProps) {
-    const { t } = useTranslation();
+export function Cell({ scored, cell, isValid, onClick, disabled, onKeyDown, label, cellRef, view }: CellProps) {
     const isPlayable = isValid && !disabled;
     // After a roll, cells the roll does not allow are dimmed so the playable ones stand out.
     const isDimmed = !disabled && !isValid;
 
     const handleClick = () => {
         if (isPlayable) {
-            onClick();
-        }
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if ((e.key === "Enter" || e.key === " ") && isPlayable) {
-            e.preventDefault();
             onClick();
         }
     };
@@ -53,20 +45,12 @@ export function Cell({ scored, cell, isValid, onClick, disabled, onFocus, cellRe
             type="button"
             ref={cellRef}
             onClick={handleClick}
-            onFocus={onFocus}
-            onKeyDown={handleKeyDown}
+            onKeyDown={onKeyDown}
             disabled={disabled || !isValid}
             className={`group preserve-3d relative aspect-square w-full border-0 bg-transparent p-0 outline-none ${
                 isPlayable ? "cursor-pointer" : "cursor-default"
             }`}
-            aria-label={
-                t("board.cell", {
-                    row: cell.row + 1,
-                    col: cell.col + 1,
-                    level: cell.level,
-                    pieces: cell.stack.length,
-                }) + (isPlayable ? t("board.validPlacement") : "")
-            }
+            aria-label={label}
             tabIndex={isPlayable ? 0 : -1}
             aria-disabled={disabled || !isValid}
         >

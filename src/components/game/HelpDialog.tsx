@@ -56,10 +56,12 @@ export function HelpDialog() {
                     <div className="space-y-2">
                         <h3 className="font-semibold text-foreground">{t("help.duringGame")}</h3>
                         <p className="text-sm text-muted-foreground">{t("help.duringGameDescription")}</p>
+                        <p className="text-sm text-muted-foreground">{t("help.boardControls")}</p>
                     </div>
 
                     <div className="space-y-2">
                         <h3 className="font-semibold text-foreground">{t("help.scoring")}</h3>
+                        <p className="text-sm text-muted-foreground">{t("help.playedColor")}</p>
                         <div className="space-y-3 text-sm text-muted-foreground">
                             <div>
                                 <p className="font-medium text-foreground">{t("help.scoring1Title")}</p>
@@ -85,7 +87,7 @@ export function HelpDialog() {
                         <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                             <li>{t("help.remember1")}</li>
                             <li>{t("help.remember2")}</li>
-                            <li>{t("help.remember3")}</li>
+                            <li>{t("help.lastPiece")}</li>
                         </ul>
                     </div>
 

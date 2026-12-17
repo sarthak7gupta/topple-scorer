@@ -33,14 +33,11 @@ export type GameAction =
               color?: PlayerColor;
           };
       }
-    | { type: "COMPLETE_TURN" }
     | { type: "TOGGLE_TOPPLE"; payload: { playerId: string } }
     | { type: "END_ROUND" }
     | { type: "START_NEW_ROUND" }
     | { type: "RESET_GAME" }
-    | { type: "LOAD_GAME"; payload: Game }
-    | { type: "UNDO" }
-    | { type: "SET_ERROR"; payload: string };
+    | { type: "LOAD_GAME"; payload: Game };
 
 /**
  * Creates a new player
@@ -261,6 +258,7 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
             const logEntry = {
                 id: uuidv4(),
                 type: "dice_roll" as const,
+                diceRoll: roll,
                 message: `${finalActivePlayer.name} rolled a ${roll}`,
                 playerId: finalActivePlayer.id,
                 playerName: finalActivePlayer.name,
@@ -291,7 +289,7 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
             }
 
             // Store previous board for scoring calculations
-            const previousBoard = structuredClone(state.board);
+            const previousBoard = state.board;
 
             // Determine color to use (for 2-player mode)
             const pieceColor = color || player.color;
@@ -406,6 +404,9 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
                 logEntries.push({
                     id: uuidv4(),
                     type: "score" as const,
+                    reason: event.reason,
+                    lineIds: event.lineIds,
+                    stackHeight: event.stackHeight,
                     message: `${player.name} scored ${event.points} points${detailsText}`,
                     playerId: player.id,
                     playerName: player.name,
@@ -442,6 +443,7 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
                     logEntries.push({
                         id: uuidv4(),
                         type: "score" as const,
+                        reason: "last_piece_penalty" as const,
                         message: `${lastPlayer.name} lost 3 points (last player when all pieces played)`,
                         playerId: lastPlayer.id,
                         playerName: lastPlayer.name,
@@ -480,25 +482,6 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
             return updatedState;
         }
 
-        case "COMPLETE_TURN": {
-            if (state?.status !== "playing") return state;
-
-            // Move to next player
-            const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
-            const newPlayers = state.players.map((p, i) => ({
-                ...p,
-                isActive: i === nextPlayerIndex,
-            }));
-
-            return {
-                ...state,
-                players: newPlayers,
-                currentPlayerIndex: nextPlayerIndex,
-                diceRoll: undefined,
-                updatedAt: new Date(),
-            };
-        }
-
         case "TOGGLE_TOPPLE": {
             if (state?.status !== "playing") return state;
 
@@ -510,46 +493,28 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
 
             if (!causingPlayer) return state;
 
-            // Apply topple penalty and bonus
+            // Attribute each adjustment to that player's most recent placement
+            // this round. Before their first move, use their primary color.
             const newPlayers = state.players.map((p) => {
-                if (p.id === playerId) {
-                    // In 2-player mode, we need to determine which color to penalize
-                    const scoreByColor = p.scoreByColor
-                        ? { ...p.scoreByColor, [p.color]: p.scoreByColor[p.color] - 10 }
-                        : undefined;
-                    return { ...p, score: p.score - 10, scoreByColor };
+                const delta = p.id === playerId ? -10 : p.id === previousPlayer.id ? 3 : 0;
+                if (!delta) return p;
+                let scoreByColor = p.scoreByColor;
+                if (p.color2 && scoreByColor) {
+                    const placement = [...state.log]
+                        .reverse()
+                        .find(
+                            (entry) =>
+                                entry.type === "placement" &&
+                                entry.roundNumber === state.roundNumber &&
+                                entry.playerId === p.id
+                        );
+                    const pos = placement?.position;
+                    const stack = pos && state.board.cells[pos.row][pos.col].stack;
+                    const piece = stack && [...stack].reverse().find((piece) => piece.playerId === p.id);
+                    const color = piece?.color ?? p.color;
+                    scoreByColor = { ...scoreByColor, [color]: (scoreByColor[color] ?? 0) + delta };
                 }
-                if (p.id === previousPlayer.id) {
-                    // Bonus goes to previous player
-                    let newScore = p.score + 3;
-                    let newScoreByColor = p.scoreByColor;
-
-                    if (p.color2 && newScoreByColor) {
-                        // Apply bonus to the color with more pieces, or split evenly
-                        const color1Score = newScoreByColor[p.color] || 0;
-                        const color2Score = newScoreByColor[p.color2] || 0;
-
-                        if (color1Score >= color2Score) {
-                            newScoreByColor = {
-                                ...newScoreByColor,
-                                [p.color]: color1Score + 3,
-                            };
-                        } else {
-                            newScoreByColor = {
-                                ...newScoreByColor,
-                                [p.color2]: color2Score + 3,
-                            };
-                        }
-                        newScore = Object.values(newScoreByColor).reduce((sum, score) => sum + score, 0);
-                    }
-
-                    return {
-                        ...p,
-                        score: newScore,
-                        scoreByColor: newScoreByColor,
-                    };
-                }
-                return p;
+                return { ...p, score: p.score + delta, scoreByColor };
             });
 
             // Add topple log entry
@@ -567,6 +532,7 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
             const previousPlayerLogEntry = {
                 id: uuidv4(),
                 type: "score" as const,
+                reason: "topple_bonus" as const,
                 message: `${previousPlayer.name} received +3 bonus for topple`,
                 playerId: previousPlayer.id,
                 playerName: previousPlayer.name,
@@ -597,12 +563,6 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
         case "START_NEW_ROUND": {
             if (state?.status !== "roundEnd") return state;
             return startNewRound(state);
-        }
-
-        case "SET_ERROR": {
-            // Error handling - could be extended
-            console.error("Game error:", action.payload);
-            return state;
         }
 
         default:

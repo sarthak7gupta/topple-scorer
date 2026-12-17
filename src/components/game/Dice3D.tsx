@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
 /** Pip cells (row, col on a 3x3 grid) for each face value. */
@@ -98,6 +99,7 @@ interface Dice3DProps {
  * `value`. Whole turns accumulate across rolls so every change animates forward.
  */
 export function Dice3D({ value, isRolling, size = 88 }: Dice3DProps) {
+    const { t } = useTranslation();
     const [rolls, setRolls] = useState(0);
 
     useEffect(() => {
@@ -117,7 +119,7 @@ export function Dice3D({ value, isRolling, size = 88 }: Dice3DProps) {
             className="die relative"
             style={{ width: size, height: size + size * 0.25 }}
             role="img"
-            aria-label={`Dice showing ${value}`}
+            aria-label={t("new.diceLabel", { value })}
         >
             {/* Shadow on the table */}
             <div

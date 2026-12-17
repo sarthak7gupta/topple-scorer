@@ -154,16 +154,6 @@ export function getAllCompletedRows(board: Board): CompletedRowInfo[] {
 }
 
 /**
- * Gets the score for pieces of a player's color in a stack
- */
-export function getStackScore(
-    cell: { stack: Array<{ color: PlayerColor; playerId: string }> },
-    playerId: string
-): number {
-    return cell.stack.filter((piece) => piece.playerId === playerId).length;
-}
-
-/**
  * Gets the top piece color for each cell in a row
  */
 function getTopPieceColors(
@@ -249,6 +239,7 @@ export function calculateScore(
             playerId: player.id,
             points: totalPoints,
             reason: "row_completion",
+            lineIds: newlyCompletedRows.map((row) => row.identifier),
             timestamp: new Date(),
             roundNumber: 0, // Will be set by caller
             details: `Completed ${rowDetails.join(", ")}`,
@@ -286,6 +277,7 @@ export function calculateScore(
                 playerId: player.id,
                 points: playerTopPieces,
                 reason: "completed_row_bonus",
+                lineIds: [completedRow.identifier],
                 timestamp: new Date(),
                 roundNumber: 0,
                 details: `Added to completed ${getRowLabelForCompletedRow(completedRow)}`,
@@ -308,6 +300,7 @@ export function calculateScore(
                 playerId: player.id,
                 points: playerPieces,
                 reason: "tall_stack",
+                stackHeight: cell.stack.length,
                 timestamp: new Date(),
                 roundNumber: 0,
                 details: `Stack has ${cell.stack.length} pieces`,

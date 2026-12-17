@@ -20,9 +20,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
     const { request } = event;
     if (request.method !== "GET") return;
-    const scorer = new URL("app", self.registration.scope).pathname;
+    const root = new URL(self.registration.scope).pathname;
     const path = new URL(request.url).pathname;
-    const useShell = request.mode === "navigate" && (path === scorer || path === scorer + "/");
+    const useShell =
+        request.mode === "navigate" &&
+        ["", "index.html", "app", "app/", "app/index.html"].some((route) => path === root + route);
     if (!useShell && !urls.includes(request.url)) return;
     event.respondWith(
         caches

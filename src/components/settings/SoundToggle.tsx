@@ -33,8 +33,6 @@ export function SoundToggle() {
         const newValue = !soundEnabled;
         setSoundEnabled(newValue); // Update local state
         saveSoundEnabled(newValue); // Update persistent storage
-        // Dispatch custom event for same-tab updates
-        globalThis.dispatchEvent(new Event("soundSettingChanged"));
     };
 
     return (

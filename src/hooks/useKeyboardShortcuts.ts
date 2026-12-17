@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { getSoundEnabled, setSoundEnabled } from "../lib/utils/sound";
 import { useGameState } from "./useGameState";
@@ -7,8 +8,9 @@ import { useGameState } from "./useGameState";
  * Must be called within GameProvider
  */
 export function useKeyboardShortcuts(enabled: boolean) {
-    const { game, undo, canUndo, redo, canRedo, resetGame, placePiece } = useGameState();
+    const { game, undo, canUndo, redo, canRedo, resetGame } = useGameState();
 
+    const { t } = useTranslation();
     useEffect(() => {
         if (!enabled) return;
 
@@ -24,7 +26,7 @@ export function useKeyboardShortcuts(enabled: boolean) {
 
             // Don't trigger if a dialog is open
             const isDialogOpen = document.querySelector('[role="dialog"]') !== null;
-            if (isDialogOpen && event.key !== "Escape") {
+            if (isDialogOpen) {
                 return;
             }
 
@@ -80,29 +82,10 @@ export function useKeyboardShortcuts(enabled: boolean) {
 
                 case "r":
                 case "R": {
-                    // R: Reset game (with confirmation)
-                    // Command/Ctrl+Shift+R: Allow default browser hard refresh behavior
-                    // Command/Ctrl+R: Allow default browser refresh behavior
-                    const isModifierPressed = event.metaKey || event.ctrlKey;
-                    const isShiftPressed = event.shiftKey;
-
-                    if (isModifierPressed && isShiftPressed) {
-                        // Cmd/Ctrl+Shift+R: Allow browser hard refresh (don't prevent default)
-                        return; // Let the browser handle hard refresh
-                    } else if (!isModifierPressed) {
-                        // Reset game with just R (no modifiers)
-                        if (game && !isDialogOpen) {
-                            event.preventDefault();
-                            if (
-                                confirm(
-                                    "Are you sure you want to reset the game? This will clear all progress and return to the setup screen."
-                                )
-                            ) {
-                                resetGame();
-                            }
-                        }
+                    if (game && !event.metaKey && !event.ctrlKey && !event.repeat) {
+                        event.preventDefault();
+                        if (confirm(t("menu.resetConfirm"))) resetGame();
                     }
-                    // If it's Command/Ctrl+R (without Shift), don't prevent default - let browser refresh
                     break;
                 }
 
@@ -125,34 +108,8 @@ export function useKeyboardShortcuts(enabled: boolean) {
                     event.preventDefault();
                     const currentSoundEnabled = getSoundEnabled();
                     setSoundEnabled(!currentSoundEnabled);
-                    // Dispatch custom event for same-tab updates
-                    globalThis.dispatchEvent(new Event("soundSettingChanged"));
                     break;
                 }
-
-                case "Escape": {
-                    // Close dialogs
-                    const dialog = document.querySelector('[role="dialog"]');
-                    if (dialog) {
-                        const closeButton = dialog.querySelector("[data-radix-dialog-close]") as HTMLElement;
-                        if (closeButton) {
-                            closeButton.click();
-                        }
-                    }
-                    break;
-                }
-
-                // Arrow keys for board navigation (accessibility)
-                case "ArrowUp":
-                case "ArrowDown":
-                case "ArrowLeft":
-                case "ArrowRight":
-                    // Board navigation could be implemented here
-                    // For now, we'll just prevent default to avoid scrolling
-                    if (game?.status === "playing" && game.diceRoll) {
-                        // Could implement cell navigation here
-                    }
-                    break;
             }
         };
 
@@ -160,5 +117,5 @@ export function useKeyboardShortcuts(enabled: boolean) {
         return () => {
             globalThis.removeEventListener("keydown", handleKeyDown);
         };
-    }, [enabled, game, undo, canUndo, redo, canRedo, resetGame, placePiece]);
+    }, [enabled, game, undo, canUndo, redo, canRedo, resetGame, t]);
 }

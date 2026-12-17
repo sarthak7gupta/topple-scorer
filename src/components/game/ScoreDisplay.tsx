@@ -1,3 +1,4 @@
+import { determineWinners } from "../../lib/game/round";
 import { useTranslation } from "react-i18next";
 import { useGameState } from "../../hooks/useGameState";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -27,6 +28,7 @@ export function ScoreDisplay() {
         return null;
     }
 
+    const winners = determineWinners(game);
     const sortedPlayers = [...game.players].sort((a, b) => b.score - a.score);
 
     return (
@@ -43,7 +45,7 @@ export function ScoreDisplay() {
                             ? "border-primary/50 bg-accent -translate-y-0.5 shadow-[0_5px_0_hsl(var(--primary)/0.35)]"
                             : "border-border bg-card shadow-[0_3px_0_hsl(var(--edge))]";
                         // Only show winner badge when game is actually over
-                        const isWinner = game.status === "gameEnd" && player.score >= game.victoryPoints;
+                        const isWinner = winners.includes(player);
 
                         return (
                             <li

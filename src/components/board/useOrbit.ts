@@ -10,7 +10,7 @@ function span([a, b]: Point[]) {
 
 export function useOrbit() {
     const [view, setView] = useState(home);
-    const surface = useRef<HTMLDivElement>(null);
+    const [surface, setSurface] = useState<HTMLDivElement | null>(null);
     const pointers = useRef(new Map<number, Point>());
     const moved = useRef(false);
     function adjust(spin = 0, tilt = 0, scale = 1, dx = 0, dy = 0) {
@@ -23,23 +23,38 @@ export function useOrbit() {
         }));
     }
     useEffect(() => {
-        const node = surface.current;
+        const node = surface;
         if (!node) return;
         function wheel(e: WheelEvent) {
-            if (!node?.querySelector(".orbitStage")) return;
             e.preventDefault();
             adjust(0, 0, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.035 : 0.0016)));
         }
         node.addEventListener("wheel", wheel, { passive: false });
-        return () => node.removeEventListener("wheel", wheel);
-    }, []);
+        const points = pointers.current;
+        return () => {
+            node.removeEventListener("wheel", wheel);
+            points.clear();
+            moved.current = false;
+        };
+    }, [surface]);
+    function capture(stage: HTMLDivElement, id: number) {
+        try {
+            stage.setPointerCapture(id);
+            return true;
+        } catch (error) {
+            // A pointer may have ended outside the stage before capture started.
+            if (!(error instanceof DOMException) || error.name !== "NotFoundError") throw error;
+            pointers.current.delete(id);
+            return false;
+        }
+    }
     function down(e: PointerEvent<HTMLDivElement>) {
         if (e.button !== 0) return;
         const points = pointers.current;
         moved.current = points.size > 0;
         points.set(e.pointerId, { x: e.clientX, y: e.clientY });
         // Keep initial taps targeted at the cup until a gesture starts.
-        if (points.size > 1) for (const id of points.keys()) e.currentTarget.setPointerCapture(id);
+        if (points.size > 1) for (const id of points.keys()) capture(e.currentTarget, id);
     }
     function move(e: PointerEvent<HTMLDivElement>) {
         const points = pointers.current,
@@ -48,7 +63,7 @@ export function useOrbit() {
         const dx = e.clientX - prev.x,
             dy = e.clientY - prev.y;
         if (!moved.current && Math.hypot(dx, dy) < 6) return;
-        if (!moved.current) e.currentTarget.setPointerCapture(e.pointerId);
+        if (!moved.current && !capture(e.currentTarget, e.pointerId)) return;
         moved.current = true;
         const before = [...points.values()];
         points.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -78,7 +93,7 @@ export function useOrbit() {
         }
     }
     return {
-        surface,
+        surface: setSurface,
         view,
         adjust,
         reset: () => setView(home),

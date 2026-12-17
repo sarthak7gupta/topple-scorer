@@ -1,3 +1,4 @@
+import { formatLogEntry } from "../../i18n/logs";
 import { useTranslation } from "react-i18next";
 import { useGameState } from "../../hooks/useGameState";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -5,7 +6,7 @@ import { Badge } from "../ui/badge";
 import type { GameLogEntry } from "../../lib/types/game";
 
 export function GameLog() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { game } = useGameState();
 
     if (!game) {
@@ -82,20 +83,8 @@ export function GameLog() {
                                 badgeClass = "bg-muted text-foreground border-border text-sm px-2 py-0.5";
                             }
 
-                            let playerNameLabel = "";
-                            if (event.playerName) {
-                                playerNameLabel = t("log.by", { playerName: event.playerName });
-                            }
-
-                            let pointsLabel = "";
-                            if (event.points !== undefined) {
-                                pointsLabel =
-                                    event.points > 0
-                                        ? t("log.gainedPoints", { points: event.points })
-                                        : t("log.lostPoints", { points: Math.abs(event.points) });
-                            }
-
-                            const ariaLabel = `${typeLabel} event: ${event.message}${playerNameLabel}${pointsLabel}`;
+                            const message = formatLogEntry(event, i18n.language);
+                            const ariaLabel = t("log.event", { type: typeLabel, message, player: "", points: "" });
 
                             return (
                                 <li
@@ -118,7 +107,7 @@ export function GameLog() {
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-foreground text-base">{event.message}</div>
+                                            <div className="text-foreground text-base">{message}</div>
                                             {event.playerName && (
                                                 <div className="text-sm text-muted-foreground">{event.playerName}</div>
                                             )}

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { gameReducer } from "../../../src/lib/game/gameState";
-import { checkGameEnd, determineWinner, endRound, startNewRound } from "../../../src/lib/game/round";
+import { checkGameEnd, determineWinner, determineWinners, endRound, startNewRound } from "../../../src/lib/game/round";
 import type { GameConfig } from "../../../src/lib/types/game";
 
 describe("round.ts", () => {
@@ -134,7 +134,7 @@ describe("round.ts", () => {
             expect(winner?.id).toBe(game.players[1].id);
         });
 
-        it("should return first player if scores are tied", () => {
+        it("should recognize all tied leaders without picking a sole winner", () => {
             let game = gameReducer(null, {
                 type: "SETUP_GAME",
                 payload: gameConfig,
@@ -144,10 +144,8 @@ describe("round.ts", () => {
                 status: "gameEnd" as const,
                 players: game!.players.map((p) => ({ ...p, score: 25 })),
             };
-            const winner = determineWinner(game);
-            expect(winner).not.toBeNull();
-            expect(winner?.score).toBe(25);
-            expect(winner?.id).toBe(game.players[0].id);
+            expect(determineWinner(game)).toBeNull();
+            expect(determineWinners(game)).toEqual(game.players);
         });
 
         it("should handle 3-player game with winner", () => {

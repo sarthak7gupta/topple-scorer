@@ -8,6 +8,7 @@ export function useGameState() {
 
     return {
         game: context.state.game,
+        freshMove: context.state.freshMove,
         isLoading: context.state.isLoading,
         setupGame: context.setupGame,
         rollDice: context.rollDice,

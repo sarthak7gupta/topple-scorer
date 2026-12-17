@@ -53,7 +53,11 @@ export function GameMenu({ children }: { children?: React.ReactNode }) {
                         <p className="text-sm text-muted-foreground">
                             {t("menu.status", {
                                 round: game.roundNumber,
-                                status: game.status,
+                                status: t(
+                                    { playing: "menu.playing", roundEnd: "game.roundEnded", gameEnd: "game.gameOver" }[
+                                        game.status
+                                    ]
+                                ),
                             })}
                         </p>
                         <p className="text-sm text-muted-foreground">
@@ -74,76 +78,22 @@ export function GameMenu({ children }: { children?: React.ReactNode }) {
                     <div className="border-t pt-4">
                         <h3 className="font-semibold mb-2 text-foreground">{t("menu.keyboardShortcuts")}</h3>
                         <div className="text-sm space-y-2 text-muted-foreground">
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Cmd / Ctrl
-                                </kbd>
-                                <span className="text-muted-foreground">+</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    /
-                                </kbd>
-                                <span className="text-muted-foreground">- {t("menu.shortcutMenu")}</span>
-                            </div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Space
-                                </kbd>
-                                <span className="text-muted-foreground">{t("common.or")}</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Enter
-                                </kbd>
-                                <span className="text-muted-foreground">- {t("dice.rollDice")}</span>
-                            </div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    M
-                                </kbd>
-                                <span className="text-muted-foreground">- {t("menu.shortcutSound")}</span>
-                            </div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Cmd / Ctrl
-                                </kbd>
-                                <span className="text-muted-foreground">+</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Z
-                                </kbd>
-                                <span className="text-muted-foreground">- {t("common.undo")}</span>
-                            </div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Cmd / Ctrl
-                                </kbd>
-                                <span className="text-muted-foreground">+</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Y
-                                </kbd>
-                                <span className="text-muted-foreground">{t("common.or")}</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Cmd / Ctrl
-                                </kbd>
-                                <span className="text-muted-foreground">+</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Shift
-                                </kbd>
-                                <span className="text-muted-foreground">+</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Z
-                                </kbd>
-                                <span className="text-muted-foreground">- {t("common.redo")}</span>
-                            </div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    R
-                                </kbd>
-                                <span className="text-muted-foreground">- {t("common.reset")}</span>
-                            </div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
-                                    Esc
-                                </kbd>
-                                <span className="text-muted-foreground">- {t("common.close")}</span>
-                            </div>
+                            {[
+                                ["Cmd / Ctrl + /", t("menu.shortcutMenu")],
+                                ...(game.mode === "physical" ? [] : [[t("menu.rollKeys"), t("menu.shortcutRoll")]]),
+                                ["M", t("menu.shortcutSound")],
+                                ["Cmd / Ctrl + Z", t("common.undo")],
+                                [`Cmd / Ctrl + Y ${t("common.or")} Cmd / Ctrl + Shift + Z`, t("common.redo")],
+                                ["R", t("menu.resetGame")],
+                                ["Esc", t("common.close")],
+                            ].map(([keys, action]) => (
+                                <div key={keys} className="flex items-center gap-2 flex-wrap">
+                                    <kbd className="px-2 py-1 text-xs font-semibold text-foreground bg-muted border border-border rounded shadow-sm">
+                                        {keys}
+                                    </kbd>
+                                    <span>{action}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>

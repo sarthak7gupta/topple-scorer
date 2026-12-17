@@ -1,15 +1,13 @@
 import React, { createContext, useReducer, useEffect, ReactNode, useMemo, useCallback } from "react";
-import { gameReducer, type GameAction } from "../lib/game/gameState";
+import { emptyHistory, historyReducer, type HistoryState } from "../lib/game/history";
+import type { GameAction } from "../lib/game/gameState";
 import type { Game, GameConfig } from "../lib/types/game";
 import type { Position } from "../lib/types/board";
 import type { PlayerColor } from "../lib/types/player";
 import { clearGame, saveGame, loadGame } from "../lib/utils/storage";
 
-interface GameState {
-    game: Game | null;
+interface GameState extends HistoryState {
     isLoading: boolean;
-    history: Game[]; // History for undo functionality
-    historyIndex: number; // Current position in history
 }
 
 interface GameContextValue {
@@ -19,7 +17,6 @@ interface GameContextValue {
     setupGame: (config: GameConfig) => void;
     rollDice: () => void;
     placePiece: (position: Position, color?: PlayerColor) => void;
-    completeTurn: () => void;
     triggerTopple: (playerId: string) => void;
     endRound: () => void;
     startNewRound: () => void;
@@ -37,10 +34,8 @@ interface GameContextValue {
 export const GameContext = createContext<GameContextValue | undefined>(undefined);
 
 export function GameProvider({ children }: Readonly<{ children: ReactNode }>) {
-    const [game, dispatch] = useReducer(gameReducer, null);
+    const [{ game, history, historyIndex, freshMove }, dispatch] = useReducer(historyReducer, emptyHistory);
     const [isLoading, setIsLoading] = React.useState(true);
-    const [history, setHistory] = React.useState<Game[]>([]);
-    const [historyIndex, setHistoryIndex] = React.useState(-1);
     const [selectedColor, setSelectedColor] = React.useState<PlayerColor | null>(null);
 
     // Reset selected color when player changes or game resets
@@ -91,65 +86,9 @@ export function GameProvider({ children }: Readonly<{ children: ReactNode }>) {
         }
     }, [game]);
 
-    // Track history for undo/redo functionality (separate effect to avoid loops)
-    const isUndoingRef = React.useRef(false);
-    const isRedoingRef = React.useRef(false);
-    const lastHistoryTimestampRef = React.useRef<number | null>(null);
-
-    // Extract values for dependency array
-    const gameUpdatedAt = game?.updatedAt?.getTime();
-    const gameStatus = game?.status;
-
-    useEffect(() => {
-        if (game?.status === "playing" && !isUndoingRef.current && !isRedoingRef.current) {
-            // Only add to history if the game state has actually changed
-            // Compare updatedAt timestamp to detect state changes
-            const currentTimestamp = game.updatedAt?.getTime() || 0;
-            const shouldAddToHistory =
-                lastHistoryTimestampRef.current === null || lastHistoryTimestampRef.current !== currentTimestamp;
-
-            if (shouldAddToHistory) {
-                // Deep clone the game state
-                const gameSnapshot = structuredClone(game);
-                // Restore Date objects
-                gameSnapshot.createdAt = new Date(game.createdAt);
-                gameSnapshot.updatedAt = new Date(game.updatedAt);
-                if (gameSnapshot.log) {
-                    gameSnapshot.log = game.log.map((entry) => ({
-                        ...entry,
-                        timestamp: new Date(entry.timestamp),
-                    }));
-                }
-
-                setHistory((prev) => {
-                    // Remove any history after current index (if we're not at the end)
-                    const newHistory = prev.slice(0, historyIndex + 1);
-                    // Add new state
-                    newHistory.push(gameSnapshot);
-                    // Keep only last 50 states to prevent memory issues
-                    return newHistory.slice(-50);
-                });
-
-                // Update historyIndex and timestamp after history is updated
-                setHistoryIndex((prev) => {
-                    const newIndex = prev + 1;
-                    lastHistoryTimestampRef.current = currentTimestamp;
-                    return Math.min(newIndex, 49);
-                });
-            }
-        }
-        isUndoingRef.current = false;
-        isRedoingRef.current = false;
-    }, [game, gameUpdatedAt, gameStatus, historyIndex]);
-
-    // Wrap all function definitions in useCallback for stable references
     const setupGame = useCallback(
         (config: GameConfig) => {
             dispatch({ type: "SETUP_GAME", payload: config });
-            // Reset history when starting a new game
-            setHistory([]);
-            setHistoryIndex(-1);
-            lastHistoryTimestampRef.current = null;
         },
         [dispatch]
     );
@@ -196,10 +135,6 @@ export function GameProvider({ children }: Readonly<{ children: ReactNode }>) {
         [game, dispatch]
     );
 
-    const completeTurn = useCallback(() => {
-        dispatch({ type: "COMPLETE_TURN" });
-    }, [dispatch]);
-
     const triggerTopple = useCallback(
         (playerId: string) => {
             dispatch({ type: "TOGGLE_TOPPLE", payload: { playerId } });
@@ -218,75 +153,21 @@ export function GameProvider({ children }: Readonly<{ children: ReactNode }>) {
     const resetGame = useCallback(() => {
         clearGame();
         dispatch({ type: "RESET_GAME" });
-        // Clear history when resetting
-        setHistory([]);
-        setHistoryIndex(-1);
-        lastHistoryTimestampRef.current = null;
     }, [dispatch]);
 
-    const loadGameState = useCallback(
-        (gameState: Game) => {
-            dispatch({ type: "LOAD_GAME", payload: gameState });
-            // Clear history when loading a game (unless it's an undo/redo operation)
-            if (!isUndoingRef.current && !isRedoingRef.current) {
-                setHistory([]);
-                setHistoryIndex(-1);
-                lastHistoryTimestampRef.current = null;
-            }
-        },
-        [dispatch]
-    );
-
-    const undo = useCallback(() => {
-        if (historyIndex > 0 && history.length > 0) {
-            isUndoingRef.current = true;
-            const previousIndex = historyIndex - 1;
-            const previousGame = history[previousIndex];
-            if (previousGame) {
-                dispatch({ type: "LOAD_GAME", payload: previousGame });
-                setHistoryIndex(previousIndex);
-                lastHistoryTimestampRef.current = previousGame.updatedAt?.getTime() || null;
-            }
-        }
-    }, [dispatch, history, historyIndex]);
-
-    const canUndo = historyIndex > 0 && history.length > 0;
-
-    const redo = useCallback(() => {
-        if (historyIndex < history.length - 1 && history.length > 0) {
-            isRedoingRef.current = true;
-            const nextIndex = historyIndex + 1;
-            const nextGame = history[nextIndex];
-            if (nextGame) {
-                dispatch({ type: "LOAD_GAME", payload: nextGame });
-                setHistoryIndex(nextIndex);
-                lastHistoryTimestampRef.current = nextGame.updatedAt?.getTime() || null;
-            }
-        }
-    }, [dispatch, history, historyIndex]);
-
-    const canRedo = historyIndex < history.length - 1 && history.length > 0;
-
-    // Initialize selected color for 2-player mode when dice is rolled (if not already set)
-    // Don't reset when dice roll is cleared - allow color selection before rolling
-    useEffect(() => {
-        if (game?.diceRoll && game.players[game.currentPlayerIndex]?.color2) {
-            // In 2-player mode, automatically select the 2nd color when dice is rolled (only if not already selected)
-            const currentPlayer = game.players[game.currentPlayerIndex];
-            if (!selectedColor && currentPlayer.color2) {
-                setSelectedColor(currentPlayer.color2);
-            }
-        }
-    }, [game, game?.diceRoll, game?.currentPlayerIndex, game?.players, selectedColor]);
+    const loadGameState = useCallback((payload: Game) => dispatch({ type: "LOAD_GAME", payload }), []);
+    const undo = useCallback(() => dispatch({ type: "UNDO" }), []);
+    const redo = useCallback(() => dispatch({ type: "REDO" }), []);
+    const canUndo = historyIndex > 0;
+    const canRedo = historyIndex < history.length - 1;
 
     const value: GameContextValue = useMemo(
         () => ({
-            state: { game, isLoading, history, historyIndex },
+            state: { game, isLoading, history, historyIndex, freshMove },
             dispatch,
             setupGame,
             rollDice,
             placePiece,
-            completeTurn,
             triggerTopple,
             endRound,
             startNewRound,
@@ -304,11 +185,11 @@ export function GameProvider({ children }: Readonly<{ children: ReactNode }>) {
             isLoading,
             history,
             historyIndex,
+            freshMove,
             dispatch,
             setupGame,
             rollDice,
             placePiece,
-            completeTurn,
             triggerTopple,
             endRound,
             startNewRound,

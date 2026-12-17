@@ -17,23 +17,16 @@ export function checkGameEnd(game: Game): boolean {
     return hasWinner;
 }
 
-/**
- * Determines the winner of the game
- */
+export function determineWinners(game: Game): Player[] {
+    if (game.status !== "gameEnd") return [];
+    const high = Math.max(...game.players.map((p) => p.score));
+    return high >= game.victoryPoints ? game.players.filter((p) => p.score === high) : [];
+}
+
+/** Only a sole leader has an individual win. */
 export function determineWinner(game: Game): Player | null {
-    if (game.status !== "gameEnd") {
-        return null;
-    }
-
-    // Find all players who reached victory points
-    const winners = game.players.filter((p) => p.score >= game.victoryPoints);
-
-    if (winners.length === 0) {
-        return null;
-    }
-
-    // If multiple players reached victory points, highest score wins
-    return winners.reduce((prev, current) => (current.score > prev.score ? current : prev), winners[0]);
+    const winners = determineWinners(game);
+    return winners.length === 1 ? winners[0] : null;
 }
 
 /**
@@ -42,11 +35,12 @@ export function determineWinner(game: Game): Player | null {
 export function endRound(game: Game): Game {
     // Check if game should end
     if (checkGameEnd(game)) {
-        const winner = determineWinner({
+        const winners = determineWinners({
             ...game,
             status: "gameEnd",
         });
 
+        const winner = winners.length === 1 ? winners[0] : undefined;
         // Build game end message
         let gameEndMessage: string;
         if (winner) {
@@ -54,13 +48,15 @@ export function endRound(game: Game): Game {
             const winnerSuffix = multipleWinners ? " (highest score among players who reached victory points)" : "";
             gameEndMessage = `Game ended! ${winner.name} won with ${winner.score} points${winnerSuffix}`;
         } else {
-            gameEndMessage = `Game ended! A player reached ${game.victoryPoints} victory points`;
+            gameEndMessage = `Game ended! ${winners.map((p) => p.name).join(", ")} tied with ${winners[0].score} points`;
         }
 
         const gameEndLog = {
             id: `game-end-${Date.now()}`,
             type: "game_end" as const,
             message: gameEndMessage,
+            winningScore: winners[0].score,
+            winnerNames: winners.map((player) => player.name),
             playerId: winner?.id,
             playerName: winner?.name,
             timestamp: new Date(),
@@ -82,6 +78,7 @@ export function endRound(game: Game): Game {
     const roundEndLog = {
         id: `round-${game.roundNumber}-end-${Date.now()}`,
         type: "round_end" as const,
+        toppleOccurred: game.toppleOccurred,
         message: `Round ${game.roundNumber} ended${
             game.toppleOccurred ? " (topple occurred)" : " (all pieces played)"
         }`,

@@ -189,20 +189,19 @@
         "status": "Ronda: {{round}} | Estado: {{status}}",
         "players": "Jugadores: {{count}} | Puntos de Victoria: {{points}}",
         "keyboardShortcuts": "Atajos de Teclado",
-        "shortcutMenu": "Cmd/Ctrl+/ - Abrir menú",
+        "shortcutMenu": "Abrir menú",
         "shortcutSound": "Alternar sonido",
-        "shortcutRoll": "Espacio o Enter - Lanzar dado",
-        "shortcutUndo": "U - Deshacer",
-        "shortcutReset": "R - Reiniciar juego",
-        "shortcutClose": "Esc - Cerrar diálogos",
+        "shortcutRoll": "Tirar el dado virtual en tu turno",
         "undoLastAction": "Deshacer Última Acción",
         "cannotUndo": "No se puede deshacer - no hay acciones para deshacer",
         "redoLastAction": "Rehacer Última Acción",
         "cannotRedo": "No se puede rehacer - no hay acciones para rehacer",
         "resetGame": "Reiniciar Juego",
-        "resetConfirm": "¿Estás seguro de que quieres reiniciar el juego? Esto borrará todo el progreso y volverá a la pantalla de configuración.",
+        "resetConfirm": "¿Reiniciar la partida? Se borrará tu progreso y volverás a la página de inicio.",
         "resetConfirmTitle": "Confirmar Reinicio",
-        "resetConfirmDescription": "¿Estás seguro de que quieres reiniciar el juego? Esta acción no se puede deshacer."
+        "resetConfirmDescription": "¿Estás seguro de que quieres reiniciar el juego? Esta acción no se puede deshacer.",
+        "playing": "En curso",
+        "rollKeys": "Espacio o Intro"
     },
     "tutorial": {
         "close": "Cerrar tutorial",
@@ -221,34 +220,28 @@
         },
         "rolling": {
             "title": "Lanzar Dados",
-            "content": "Haz clic en el icono de dado o el botón \"Lanzar Dado\" (o presiona Espacio/Enter) para lanzar. El número determina dónde puedes colocar piezas."
+            "content": "Con el dado virtual, tira por todos. Empieza quien saque más y los empates se repiten automáticamente. Con el dado real, toca a quien empieza e introduce cada tirada."
         },
         "placing": {
             "title": "Colocar Piezas",
-            "content": "Después de lanzar, las celdas válidas se resaltan en azul. Haz clic en una celda resaltada para colocar tu pieza allí."
+            "content": "Coloca una ficha en el tablero físico y toca la misma casilla resaltada en pantalla. El 1 indica el centro, del 2 al 5 juega en el nivel correspondiente y con un 6 juega donde quieras."
         },
         "scoring": {
             "title": "Puntuación",
-            "content": "Gana puntos completando filas, agregando a filas completadas o construyendo pilas altas (3+ piezas). Las puntuaciones se actualizan automáticamente."
+            "content": "Puntúa al completar una línea de cinco, añadir una ficha a una línea completa o colocar la cuarta ficha de una pila o una posterior. Solo cuenta el color que juegas."
         },
         "topples": {
             "title": "Derrumbes",
-            "content": "Si las piezas caen, haz clic en \"Ocurrió un Derrumbe\". El último jugador que colocó una pieza pierde 10 puntos, y el jugador anterior gana 3 puntos de bonificación."
+            "content": "Pulsa Derrumbe y elige a quien lo causó. Pierde 10 puntos y el jugador anterior en el orden de turno gana 3."
         },
         "controls": {
             "title": "Controles del Juego",
-            "content": "Usa el botón Menú para deshacer, reiniciar y configuraciones. Atajos de teclado: Espacio/Enter (lanzar), U (deshacer), R (reiniciar), Esc (cerrar diálogos)."
+            "content": "Usa las flechas sobre el tablero para deshacer o rehacer. Abre el menú para ver ajustes y atajos o reiniciar. Al reiniciar se borra la partida y vuelves al inicio."
         },
         "analytics": {
             "title": "Análisis",
-            "content": "Consulta el Panel de Análisis para ver frecuencias de lanzamiento de dados, puntuaciones promedio y estadísticas del juego."
+            "content": "Abre Registro del Juego para ver movimientos, puntos y estadísticas del dado."
         }
-    },
-    "theme": {
-        "light": "Claro",
-        "dark": "Oscuro",
-        "highContrast": "Alto Contraste",
-        "selectTheme": "Seleccionar Tema"
     },
     "language": {
         "selectLanguage": "Seleccionar Idioma",
@@ -276,28 +269,30 @@
         "numberOfPlayersDescription": "2 a 4. Se recomienda para mayores de 6 años.",
         "preparation": "Preparación",
         "preparation1": "Coloca el tablero TOPPLE en una superficie plana colocando el soporte en la base y equilibrando la torre TOPPLE encima del soporte.",
-        "preparation2": "Añade jugadores en el orden en que están sentados en círculo, asígnales colores y dale a cada jugador todas las piezas de juego (12 piezas) de ese color. En caso de 2 jugadores, cada jugador puede elegir 2 colores.",
+        "preparation2": "Añade a los jugadores en el orden en que se sientan. Hay 12 fichas por color. Con dos jugadores, asigna dos colores a cada uno.",
         "preparation3": "Determina el número de puntos de victoria por los que quieres jugar.",
         "preparation4": "Presiona Iniciar Juego para comenzar.",
         "initialDiceRoll": "Primera Tirada de Dados",
-        "initialDiceRollDescription": "Presiona Tirar Dados para lanzar los dados y determinar el jugador inicial. En caso de empate, tiramos de nuevo. El mayor resultado va primero. Luego el juego continúa en sentido horario.",
+        "initialDiceRollDescription": "Con el dado virtual, tira por todos. Empieza quien saque más y los empates se repiten automáticamente. Con el dado real, toca a quien empieza e introduce cada tirada.",
         "duringGame": "Durante el Juego",
-        "duringGameDescription": "Para cada turno, tira los dados presionando el botón Tirar Dados o presionando la tecla Espacio o Enter. Luego coloca una pieza en el tablero haciendo clic en una ubicación de colocación válida. Si algún jugador causa un derribo, márcalo haciendo clic en el botón Derribo Ocurrido. El último jugador que haya colocado una pieza perderá 10 puntos, y su jugador anterior ganará 3 puntos.",
+        "duringGameDescription": "Coloca una ficha en el tablero físico y toca la misma casilla resaltada en pantalla. El 1 indica el centro, del 2 al 5 juega en el nivel correspondiente y con un 6 juega donde quieras.",
         "scoring": "Puntuación",
         "scoring1Title": "1. Finalización de Fila",
-        "scoring1Description": "Si colocas una pieza que completa una fila de cinco piezas en cualquier dirección (horizontal, vertical o diagonal), obtienes 3 puntos por completar la fila más 1 punto por cada pieza de juego de tu color que esté en la parte superior de cada otra pila en esa fila, y no todas las demás filas.",
+        "scoring1Description": "Ocupa la última casilla libre de una línea horizontal, vertical o diagonal de cinco. Suma 3 puntos más 1 por cada pila coronada por el color jugado, incluida la ficha que acabas de colocar.",
         "scoring2Title": "2. Añadir a Fila Completada",
-        "scoring2Description": "Si añades una pieza a una fila completada de cinco, obtienes 1 punto por cada pieza de tu color que esté en la parte superior de cada pila en esa fila, y no todas las demás filas.",
+        "scoring2Description": "Al añadir una ficha a una línea completa de cinco, suma 1 punto por cada pila de esa línea coronada por el color jugado.",
         "scoring3Title": "3. Pila Alta",
-        "scoring3Description": "Si añades una pieza a una pila que ya tiene tres o más piezas de altura, obtienes 1 punto por cada pieza de tu color en esa pila, y no en ninguna otra pila.",
+        "scoring3Description": "A partir de la cuarta ficha de una pila, suma 1 punto por cada ficha del color jugado en cualquier posición de esa pila.",
         "scoring4Title": "4. Puntuación Múltiple",
-        "scoring4Description": "Puedes obtener múltiples puntos si colocas una pieza que completa o añade a más de una fila, o que se apila más de tres de altura y completa o añade a una fila. La pieza que juegas que es común a diferentes filas o a una pila y una fila, se cuenta para cada fila y/o pila.",
+        "scoring4Description": "Puntúa por separado cada línea que pase por la casilla jugada y suma los puntos de la pila alta.",
         "remember": "Recuerda",
         "remember1": "Los jugadores no pueden tocar el tablero TOPPLE ni ninguna de las piezas ya colocadas en el tablero.",
-        "remember2": "Si accidentalmente golpeas el tablero o la mesa y causas un derribo, ya sea tu turno o no, pierdes 10 puntos.",
-        "remember3": "¡Busca múltiples posibilidades de puntuación!",
+        "remember2": "Pulsa Derrumbe y elige a quien lo causó. Pierde 10 puntos y el jugador anterior en el orden de turno gana 3.",
         "winning": "Ganar el Juego",
-        "winningDescription": "Una ronda termina cuando ha ocurrido un derribo o cuando todas las piezas han sido jugadas. Si no ha ocurrido un derribo durante una ronda, las piezas se retiran del tablero y la puntuación y el juego continúan. Incluso si un jugador alcanza el número requerido de puntos durante una ronda, el juego no termina hasta que todas las piezas hayan sido jugadas o haya ocurrido un derribo. Si más de un jugador alcanza el número requerido de puntos en ese momento, el jugador con la mayor cantidad de puntos totales gana."
+        "winningDescription": "La ronda termina con un derrumbe o la última ficha. Los puntos se acumulan. Si al final de la ronda alguien alcanza la meta, gana quien tenga más puntos. Si hay empate en el primer puesto, se comparte la victoria.",
+        "playedColor": "Con dos jugadores, cuenta solo el color que has jugado este turno.",
+        "lastPiece": "Si se juegan todas las fichas sin derrumbe en una ronda con tiradas de dado, quien colocó la última ficha pierde 3 puntos.",
+        "boardControls": "Arrastra para girar el tablero 3D. Pellizca la pantalla o usa la rueda del ratón para acercar o alejar la vista. Cambia a 2D para ver el tablero desde arriba. Consulta los puntos en Registro del Juego."
     },
     "new": {
         "group": "2–4 jugadores · Un dispositivo",
@@ -326,6 +321,23 @@
         "wins": "Victorias",
         "history": "Totales por ronda",
         "comeback": "Remontada",
-        "games": "Partidas"
+        "games": "Partidas",
+        "diceLabel": "Dado con valor {{value}}",
+        "tieRoll": "Empate. Se vuelve a tirar.",
+        "tiedWinners": "{{names}} empatan en el primer puesto",
+        "boardLabel": "Tablero de juego",
+        "switchView": "Cambiar a la vista {{view}}"
+    },
+    "validation": {
+        "count": "Elige de 2 a 4 jugadores.",
+        "length": "Se esperaban {{expected}} jugadores y hay {{actual}}.",
+        "goal": "Introduce un número entero entre 1 y 9 007 199 254 740 991.",
+        "name": "Introduce un nombre.",
+        "color": "Color no válido ({{color}}).",
+        "second": "Segundo color no válido ({{color}}).",
+        "distinct": "Elige dos colores distintos.",
+        "usedColor": "El color {{color}} ya está en uso.",
+        "order": "El orden debe estar entre 0 y 3.",
+        "usedOrder": "La posición {{order}} ya está ocupada."
     }
 }

@@ -1,6 +1,6 @@
 # Topple Scorer
 
-[Open Topple Scorer](http://topple-scorer.sarthak7gupta.com/) · [Go straight to the scorer](http://topple-scorer.sarthak7gupta.com/app/)
+[Open Topple Scorer](https://topple-scorer.sarthak7gupta.com/) · [Go straight to the scorer](https://topple-scorer.sarthak7gupta.com/app/)
 
 Topple Scorer keeps score for 2–4 people playing **Funskool Topple** around a physical board. Tap the matching spot on the digital board after each move. The app tracks the colors in every stack, checks intersecting rows and adds up the points for you.
 

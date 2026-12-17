@@ -1,178 +1,76 @@
 # Topple Scorer
 
-A web application for tracking scores, board state, and events for the Topple board game. Features a dynamic 5x5 grid, supports 2-4 players, manages two-color mode, and offers real-time feedback with easy-to-use controls.
+[Open Topple Scorer](http://topple-scorer.sarthak7gupta.com/) · [Go straight to the scorer](http://topple-scorer.sarthak7gupta.com/app/)
 
----
+Topple Scorer keeps score for 2–4 people playing **Funskool Topple** around a physical board. Tap the matching spot on the digital board after each move. The app tracks the colors in every stack, checks intersecting rows and adds up the points for you.
 
-## 🚀 Quick Start
+## Play a round
 
-### Installation
+1. Choose **Begin setup**, enter the players in seating order, assign colors and set a victory point target. In a two-player game, each player controls two colors.
+2. Choose **Real dice** to enter your rolls or **App dice** to roll on screen. With app dice, the highest opening roll goes first and tied players reroll.
+3. On your turn, roll and place a piece on the physical board. Select the same spot on the screen. The app highlights valid spaces. A six lets you play anywhere.
+4. Drag to rotate the 3D board, pinch or scroll to zoom, or switch to **2D** for an overhead view. Open **Game Log** to check how a move scored.
+5. If the tower falls, choose **Topple** and select the player who caused it. The round also ends when everyone runs out of pieces. Scores carry forward until someone reaches the target at the end of a round.
 
-1. **Install Node.js** (v18 or higher) from [nodejs.org](https://nodejs.org/)
-2. **Install pnpm** (if not already installed):
+Return to the home page and choose **Resume Game** to continue. After the game, **View Results** opens the final standings. You can share or download the results as a PNG.
 
-   ```bash
-   npm install -g pnpm
-   ```
+## How the app calculates points
 
-3. **Clone and install**:
+A single move can score for more than one row and a tall stack. Rows run horizontally, vertically or diagonally. In a two-player game, only the color played on that turn counts toward placement bonuses.
 
-   ```bash
-   git clone <repository-url>
-   cd topple-scorer
-   pnpm install
-   ```
+| Move                                                            | Points                                                                                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Complete a row of five occupied spaces                          | 3 plus 1 for each stack topped by your played color, including the piece you just placed |
+| Add to an already complete row                                  | 1 for each stack in that row topped by your played color                                 |
+| Place the fourth or later piece on a stack                      | 1 for each piece of your played color anywhere in that stack                             |
+| Cause a topple                                                  | −10 for the player responsible and +3 for the preceding player in turn order             |
+| Play the last piece without a topple in a round with dice rolls | −3 for the player who placed it                                                          |
 
-4. **Start the game**:
+For example, completing a row with your color on top of three stacks earns 6 points. If the move also adds a fourth piece to a stack containing two of your color after placement, you earn another 2 points.
 
-   ```bash
-   pnpm run dev
-   ```
+## Saves and offline play
 
-5. **Open your browser** to `http://localhost:5173`
+Games and preferences live in the current browser's local storage. There is no account or server-side database. Use the same browser, device and site address to resume a game. Clearing site data removes the save.
 
----
+On HTTPS, the production service worker caches the app after the first successful visit so you can reopen it offline. The interface supports English, Spanish, French and German.
 
-## 🎮 How to Play
+## Development
 
-### What You Need
+Use Node.js 22 and pnpm 9. From a terminal, run
 
-- TOPPLE Tower, Base and Stand
-- TOPPLE Pieces (12 pieces per color)
-
-### Objective
-
-Score the most points by completing or adding to stacks or rows of playing pieces, while being careful not to topple any of the other pieces.
-
-**Number of Players**: 2 to 4. Ages 6+ recommended.
-
-### Preparation
-
-1. Set up the TOPPLE Board on a flat surface by placing the stand into the base and balancing the TOPPLE tower on top of the stand.
-2. Add players in the order they're sitting in a circle, assign them colors and give each player all the playing pieces (12 pieces) of that color. In case of 2 players, each player can choose 2 colors.
-3. Determine the number of victory points you want to play for.
-4. Press Start Game to begin.
-
-### Initial Dice Roll
-
-Press Roll Dice to roll the dice to determine the starting player. In case of a tie, we roll again. Highest roll goes first. Then play continues clockwise.
-
-### During the Game
-
-For each turn, roll dice by either pressing the Roll Dice button or by pressing the Space or Enter key. Then place a piece on the board by clicking on a valid placement location.
-
-If any player causes a topple, mark it by clicking the Topple Occurred button. The last player to have placed a piece will lose 10 points, and their previous player will gain 3 points.
-
-### Scoring
-
-1. **Row Completion**: If you place a piece that completes a row of five pieces in any direction (horizontally, vertically or diagonally), you score 3 points for completing the row plus 1 point for each playing piece of your color that tops each other stack in *that* row, and not all other rows.
-
-2. **Adding to Completed Row**: If you add a piece to a completed row of five, you score 1 point for each piece of your color that tops each stack in *that* row, and not all other rows.
-
-3. **Tall Stack**: If you add a piece to a stack that already has three or more pieces high, you score 1 point for each piece of your color in *that* stack, and not any other stack.
-
-4. **Multiple Scoring**: You can score multiple points if you place a piece that completes or adds to more than one row, or which stacks more than three high and completes or adds to a row. The piece that you play that is common to different rows or to a stack and a row, is counted for each row and/or stack.
-
-### Remember
-
-- Players cannot touch the TOPPLE board or any of the pieces already placed on the board.
-- If you accidentally knock the board, or table, and cause a topple, whether or not it's your turn, you lose 10 points.
-- Look for multiple scoring possibilities!
-
-### Winning the Game
-
-A round ends when a topple has occurred or when all the pieces have been played. If a topple has not occurred during a round, the pieces are removed from the board and the scoring and play continue.
-
-Even if a player reaches the required number of points during a round, the game is not over until all the pieces have been played or a topple has occurred. If more than one player reaches the required number of points at that time, the player with the highest total points wins.
-
-### Game Controls
-
-- <kbd>Space</kbd> / <kbd>Enter</kbd>: Roll dice
-- <kbd>Cmd/Ctrl</kbd> + <kbd>Z</kbd>: Undo last move
-- <kbd>Cmd/Ctrl</kbd> + <kbd>Y</kbd> or <kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd>: Redo
-- <kbd>R</kbd>: Reset game (keeps player settings)
-- <kbd>M</kbd>: Toggle sound
-- <kbd>Cmd/Ctrl</kbd> + <kbd>/</kbd>: Open menu
-- <kbd>Esc</kbd>: Close dialogs
-
----
-
-## ✨ Features
-
-- **Visual 5x5 Board**: Interactive grid with stackable pieces and level indicators
-- **Multiplayer Support**: 2-4 players with customizable colors
-- **Two-Player Mode**: Dual-color mode with per-turn color selection
-- **Automatic Scoring**: Row completions, bonuses, and tall stacks
-- **Sound Effects**: Audio feedback for all game events (can be muted)
-- **Keyboard Shortcuts**: Full keyboard control
-- **Multiple Languages**: English, Spanish, French, German
-- **Game Analytics**: Real-time statistics and dice roll frequency
-- **Auto-Save**: Game state persists in your browser
-- **Accessibility**: Full ARIA support, keyboard navigation, screen reader compatible
-
----
-
-## 🌐 Browser Support
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-
----
-
-## 🛠️ For Developers
-
-### Requirements
-
-- Node.js v18+
-- pnpm
-
-### Development
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start dev server
-pnpm run dev
-
-# Build for production
-pnpm run build
-
-# Preview production build
-pnpm run preview
+```sh
+git clone https://github.com/sarthak7gupta/topple-scorer.git
+cd topple-scorer
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-### Testing
+Open [localhost:5173](http://localhost:5173/) or the URL printed by Vite. The landing page lives at `/` and the scorer at `/app`.
 
-```bash
-# Run all tests
+| Area              | Technology                                                    |
+| ----------------- | ------------------------------------------------------------- |
+| Interface         | React 18, TypeScript, Tailwind CSS, Radix UI and Lucide       |
+| Board and dice    | Three.js with WebGL, a 2D fallback and CSS 3D dice animations |
+| Game state        | React Context, useReducer and localStorage                    |
+| Translation       | i18next and react-i18next                                     |
+| Build and hosting | Vite, GitHub Actions for CI and GitHub Pages for hosting      |
+
+The [game engine](src/lib/game/) handles scoring, turns and rounds. The [board components](src/components/board/) handle rendering and gestures. The [game screens](src/components/game/) connect both through [GameContext](src/contexts/GameContext.tsx).
+
+### Checks and production preview
+
+```sh
+pnpm lint
+pnpm format:check
 pnpm test
-
-# Run E2E tests
+pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm build
+pnpm preview
 ```
 
-### Project Structure
+Vitest and React Testing Library cover game logic and components. Playwright exercises complete games across phone, tablet and desktop layouts. The production build includes a static entry for direct links to `/app/` and a service worker for offline use.
 
-- `src/components/` - UI components
-- `src/lib/game/` - Core game logic (scoring, board, state)
-- `src/hooks/` - Custom React hooks
-- `tests/` - Test files
+## License
 
-### Tech Stack
-
-React 18, TypeScript, Vite, Tailwind CSS, Vitest, Playwright
-
----
-
-## 📝 License
-
-MIT License
-
----
-
-## 🤝 Contributing
-
-Pull Requests welcome! Please match existing code style and add tests where appropriate.
+[MIT](LICENSE). Fredoka and Nunito are distributed under their respective [Fredoka](public/fredoka-license.txt) and [Nunito](public/nunito-license.txt) font licenses.

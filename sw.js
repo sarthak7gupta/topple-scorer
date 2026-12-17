@@ -1,7 +1,7 @@
 // Vite supplies the content-hashed asset list when it writes the production bundle.
-const paths = ["./","index.html","manifest.webmanifest","topple-192.png","topple-512.png","assets/nunito-BzFMHfZw.woff2","assets/fredoka-DM6njrJ3.woff2","assets/topple-tower-CpreO17r.webp","assets/index-C8U_9f_Y.css","assets/index-BgBfpuFl.js","assets/ModelView-DRRbbD-z.js"];
+const paths = ["./","index.html","manifest.webmanifest","topple-192.png","topple-512.png","assets/fredoka-DM6njrJ3.woff2","assets/nunito-BzFMHfZw.woff2","assets/topple-tower-CpreO17r.webp","assets/index-CuTeQT0W.css","assets/index-DLCBQZoY.js","assets/ModelView-CtJiz-0_.js"];
 const prefix = "topple:" + self.registration.scope;
-const version = prefix + "dcc74e28229a3ce61891ff2118659e484be8771d515b866c710a2422833bca91";
+const version = prefix + "e051f327b75d7709aac6fc54e6a0efa127726a3f776bdd119bfadfdf4ab9e98d";
 const urls = paths.map((path) => new URL(path, self.registration.scope).href);
 self.addEventListener("install", (event) => {
     event.waitUntil(caches.open(version).then((cache) => cache.addAll(urls)));

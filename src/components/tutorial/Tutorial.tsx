@@ -103,7 +103,7 @@ export function Tutorial({ onClose }: Readonly<TutorialProps>) {
                                 <div
                                     key={step.titleKey}
                                     className={`w-2 h-2 rounded-full ${
-                                        index === currentStep ? "bg-blue-500" : "bg-gray-300"
+                                        index === currentStep ? "bg-primary" : "bg-border"
                                     }`}
                                     aria-label={t("tutorial.step", {
                                         current: index + 1,

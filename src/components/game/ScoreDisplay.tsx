@@ -4,19 +4,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { Badge } from "../ui/badge";
 import type { PlayerColor } from "../../lib/types/player";
 
-function getColorBackground(color: PlayerColor): string {
-    switch (color) {
-        case "pink":
-            return "#FF69B4"; // Hot pink - matches piece color
-        case "yellow":
-            return "#FFD700"; // Gold - matches piece color
-        case "orange":
-            return "#FF8C00"; // Dark orange - matches piece color
-        case "purple":
-            return "#9370DB"; // Medium purple - matches piece color
-        default:
-            return "#9370DB";
-    }
+/** A small raised piece token in the player's color. */
+function PieceChip({ color, label }: Readonly<{ color: PlayerColor; label?: string }>) {
+    return (
+        <span
+            className="inline-block h-5 w-5 rounded-full"
+            style={{
+                background: `radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--${color}-piece), white 45%), var(--${color}-piece) 60%)`,
+                boxShadow: `0 3px 0 color-mix(in srgb, var(--${color}-piece), black 35%), 0 5px 6px -2px rgb(0 0 0 / 0.3)`,
+            }}
+            title={label}
+            aria-label={label}
+        />
+    );
 }
 
 export function ScoreDisplay() {
@@ -39,60 +39,42 @@ export function ScoreDisplay() {
                 <ul className="space-y-3" aria-label={t("scoring.title")}>
                     {sortedPlayers.map((player) => {
                         const isCurrentPlayer = currentPlayer?.id === player.id;
-                        const colorClass = isCurrentPlayer ? "ring-2 ring-blue-400" : "";
+                        const colorClass = isCurrentPlayer
+                            ? "border-primary/50 bg-accent -translate-y-0.5 shadow-[0_5px_0_hsl(var(--primary)/0.35)]"
+                            : "border-border bg-card shadow-[0_3px_0_hsl(var(--edge))]";
                         // Only show winner badge when game is actually over
                         const isWinner = game.status === "gameEnd" && player.score >= game.victoryPoints;
-                        const bgClass = isCurrentPlayer ? "bg-blue-50" : "bg-white";
 
                         return (
                             <li
                                 key={player.id}
-                                className={`flex items-center justify-between p-4 rounded-lg border ${colorClass} ${bgClass}`}
+                                className={`flex items-center justify-between rounded-2xl border p-4 transition-all duration-300 ${colorClass}`}
                                 aria-label={`${player.name}: ${t("scoring.points", { points: player.score })}, ${t("scoring.piecesRemaining", { pieces: player.piecesRemaining })}${isCurrentPlayer ? t("scoring.currentPlayer") : ""}${isWinner ? t("scoring.winner") : ""}`}
                             >
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-3">
                                     {player.color2 ? (
                                         <div className="flex items-center gap-1">
-                                            <div
-                                                className="w-4 h-4 rounded-full border-2"
-                                                style={{
-                                                    backgroundColor: getColorBackground(player.color),
-                                                }}
-                                                title={t(`setup.${player.color}`)}
-                                                aria-label={t(`setup.${player.color}`)}
-                                            />
-                                            <div
-                                                className="w-4 h-4 rounded-full border-2"
-                                                style={{
-                                                    backgroundColor: getColorBackground(player.color2),
-                                                }}
-                                                title={t(`setup.${player.color2}`)}
-                                                aria-label={t(`setup.${player.color2}`)}
-                                            />
+                                            <PieceChip color={player.color} label={t(`setup.${player.color}`)} />
+                                            <PieceChip color={player.color2} label={t(`setup.${player.color2}`)} />
                                         </div>
                                     ) : (
-                                        <div
-                                            className="w-4 h-4 rounded-full border-2"
-                                            style={{
-                                                backgroundColor: getColorBackground(player.color),
-                                            }}
-                                        />
+                                        <PieceChip color={player.color} />
                                     )}
                                     <div>
-                                        <div className="font-semibold text-base">
+                                        <div className="font-display text-base font-semibold">
                                             {player.name}
                                             {isCurrentPlayer && (
-                                                <Badge className="ml-1 border text-sm px-2 py-0.5">
+                                                <Badge className="ml-1.5 px-2 py-0.5 text-xs">
                                                     {t("scoring.current")}
                                                 </Badge>
                                             )}
                                             {isWinner && (
-                                                <Badge className="ml-1 bg-green-500 text-white text-sm px-2 py-0.5">
+                                                <Badge className="ml-1.5 border-transparent bg-yellow-piece px-2 py-0.5 text-xs text-foreground">
                                                     {t("scoring.winnerBadge")}
                                                 </Badge>
                                             )}
                                         </div>
-                                        <div className="text-sm text-gray-500">
+                                        <div className="text-sm text-muted-foreground">
                                             {player.color2 && player.piecesRemainingByColor ? (
                                                 <div className="space-y-1">
                                                     <div>
@@ -119,9 +101,13 @@ export function ScoreDisplay() {
                                 <div className="text-right">
                                     {player.color2 && player.scoreByColor ? (
                                         <div className="space-y-1">
-                                            <div className="text-xl font-bold">{player.score}</div>
-                                            <div className="text-sm text-gray-500">{t("scoring.pointsLabel")}</div>
-                                            <div className="text-xs text-gray-400 space-y-0.5 mt-1">
+                                            <div className="font-display text-2xl font-bold tabular-nums">
+                                                {player.score}
+                                            </div>
+                                            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                {t("scoring.pointsLabel")}
+                                            </div>
+                                            <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
                                                 <div>
                                                     {t(`setup.${player.color}`)}:{" "}
                                                     {player.scoreByColor[player.color] || 0}
@@ -134,8 +120,12 @@ export function ScoreDisplay() {
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="text-2xl font-bold">{player.score}</div>
-                                            <div className="text-sm text-gray-500">{t("scoring.pointsLabel")}</div>
+                                            <div className="font-display text-3xl font-bold tabular-nums">
+                                                {player.score}
+                                            </div>
+                                            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                                {t("scoring.pointsLabel")}
+                                            </div>
                                         </>
                                     )}
                                 </div>

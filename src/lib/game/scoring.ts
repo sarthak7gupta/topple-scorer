@@ -99,7 +99,7 @@ function getRowLabelForCompletedRow(completedRow: CompletedRowInfo): string {
  * Gets all completed rows on the board
  * Returns an array of row information with positions and direction
  */
-function getAllCompletedRows(board: Board): CompletedRowInfo[] {
+export function getAllCompletedRows(board: Board): CompletedRowInfo[] {
     const completedRows: CompletedRowInfo[] = [];
 
     // Check all horizontal rows

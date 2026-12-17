@@ -19,7 +19,9 @@
     "welcome": {
         "title": "Topple Scorer",
         "subtitle": "Punkte verfolgen und dein Topple-Brettspiel verwalten",
-        "startButton": "Beginnen"
+        "resumeGame": "Spiel fortsetzen",
+        "viewResults": "Ergebnisse ansehen",
+        "startButton": "Spiel einrichten"
     },
     "game": {
         "title": "Topple Punktezähler",
@@ -87,13 +89,24 @@
         "placeAnywhere": "Überall platzieren",
         "turnActions": "Zugaktionen",
         "selectColor": "Farbe Auswählen",
-        "piecesRemaining": "Steine"
+        "piecesRemaining": "Steine",
+        "rolling": "Würfeln…"
     },
     "board": {
         "title": "Spielfeld",
         "description": "5x5 Spielfeld-Raster. Verwende Pfeiltasten zum Navigieren zwischen Zellen, Enter oder Leertaste zum Platzieren einer Figur",
         "cell": "Zelle in Zeile {{row}}, Spalte {{col}}, Ebene {{level}}, {{pieces}} Figuren",
-        "validPlacement": ". Gültige Platzierungsstelle. Drücke Enter oder Leertaste, um eine Figur zu platzieren."
+        "validPlacement": ". Gültige Platzierungsstelle. Drücke Enter oder Leertaste, um eine Figur zu platzieren.",
+        "resetView": "Ansicht zurücksetzen",
+        "dragToRotate": "Ziehen zum Drehen · Mit zwei Fingern oder Mausrad zoomen",
+        "top": "Draufsicht",
+        "plus": "Vergrößern",
+        "minus": "Verkleinern",
+        "left": "Nach links drehen",
+        "right": "Nach rechts drehen",
+        "up": "Nach oben neigen",
+        "down": "Nach unten neigen",
+        "moves": "Letzte Züge"
     },
     "scoring": {
         "title": "Spielerpunkte",
@@ -285,5 +298,34 @@
         "remember3": "Suchen Sie nach mehreren Möglichkeiten zur Punktevergabe!",
         "winning": "Das Spiel gewinnen",
         "winningDescription": "Eine Runde endet, wenn ein Umkippen aufgetreten ist oder alle Steine gespielt wurden. Wenn während einer Runde kein Umkippen aufgetreten ist, werden die Steine vom Brett entfernt und die Punktevergabe und das Spiel gehen weiter. Selbst wenn ein Spieler während einer Runde die erforderliche Anzahl von Punkten erreicht, ist das Spiel nicht vorbei, bis alle Steine gespielt wurden oder ein Umkippen aufgetreten ist. Wenn mehr als ein Spieler zu diesem Zeitpunkt die erforderliche Anzahl von Punkten erreicht, gewinnt der Spieler mit den meisten Gesamtpunkten."
+    },
+    "new": {
+        "group": "2–4 Spieler · Ein Gerät",
+        "head": "Ihr stapelt.",
+        "accent": "Wir zählen.",
+        "about": "Der Punktezähler für euer Topple-Brettspiel. Verfolgt Züge, Stapel und Einstürze auf einem Bildschirm.",
+        "step0": "Spiel vorbereiten",
+        "body0": "Wählt Farben, Namen und das Punkteziel.",
+        "step1": "Würfeln und setzen",
+        "body1": "Würfelt hier oder am Tisch. Tippt auf das gespielte Feld und wir zählen die Punkte.",
+        "step2": "Wer gewinnt?",
+        "body2": "Wir zählen Reihen, Stapel und Strafen. Beendet nach Erreichen des Ziels die Runde.",
+        "digital": "App-Würfel",
+        "physical": "Echter Würfel",
+        "digitalHint": "Würfelt hier und tippt zum Zählen auf das Feld.",
+        "physicalHint": "Gebt die Augenzahl ein und tippt auf das Feld.",
+        "choose": "Wer beginnt?",
+        "large": "Große Tasten",
+        "awake": "Bildschirm aktiv halten",
+        "buzz": "Vibration",
+        "denied": "Sperre nicht verfügbar",
+        "enter": "Augenzahl",
+        "again": "Noch mal",
+        "share": "Teilen",
+        "best": "Bester Zug",
+        "wins": "Siege",
+        "history": "Rundenstand",
+        "comeback": "Aufholjagd",
+        "games": "Spiele"
     }
 }

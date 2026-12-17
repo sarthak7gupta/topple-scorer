@@ -1,5 +1,4 @@
-import { useState } from "react";
-import * as React from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GameProvider } from "./contexts/GameContext";
 import { GameLayout } from "./components/layout/GameLayout";
@@ -8,37 +7,43 @@ import { GameSetup } from "./components/game/GameSetup";
 import { InitialDiceRoll } from "./components/game/InitialDiceRoll";
 import { RoundEndScreen } from "./components/game/RoundEndScreen";
 import { GameEndScreen } from "./components/game/GameEndScreen";
-import { DiceRoll } from "./components/game/DiceRoll";
-import { ScoreDisplay } from "./components/game/ScoreDisplay";
-import { GameLog } from "./components/game/GameLog";
-import { GameMenu } from "./components/game/GameMenu";
-import { HelpDialog } from "./components/game/HelpDialog";
-import { Button } from "./components/ui/button";
-import { Undo2, Redo2 } from "lucide-react";
-import { Board } from "./components/board/Board";
-import { AnalyticsDashboard } from "./components/analytics/AnalyticsDashboard";
+import { Table } from "./components/game/Table";
 import { SettingsBar } from "./components/settings/SettingsBar";
 import { useGameState } from "./hooks/useGameState";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import "./index.css";
 
-function GameContent() {
-    const { game, isLoading, undo, canUndo, redo, canRedo } = useGameState();
-    const [showWelcome, setShowWelcome] = useState(() => {
-        // Check if there's a saved game - if so, don't show welcome
-        const savedGame = localStorage.getItem("topple-game-state");
-        return !savedGame;
-    });
+const homePath = import.meta.env.BASE_URL;
+const scorerPath = homePath + "app";
 
-    // Reset welcome screen when game is reset
-    React.useEffect(() => {
-        if (!game) {
-            setShowWelcome(true);
-        }
+function isHome() {
+    return location.pathname !== scorerPath && location.pathname !== scorerPath + "/";
+}
+
+function GameContent() {
+    const { game, isLoading } = useGameState();
+    const [showWelcome, setShowWelcome] = useState(isHome);
+    const hadGame = useRef(false);
+
+    function navigate(path: string) {
+        history.pushState(null, "", path);
+        setShowWelcome(isHome());
+        window.scrollTo(0, 0);
+    }
+
+    useEffect(() => {
+        const onPopState = () => setShowWelcome(isHome());
+        window.addEventListener("popstate", onPopState);
+        return () => window.removeEventListener("popstate", onPopState);
+    }, []);
+
+    // A reset returns home, but opening the scorer without a save starts setup.
+    useEffect(() => {
+        if (hadGame.current && !game) navigate(homePath);
+        hadGame.current = !!game;
     }, [game]);
 
-    // Enable keyboard shortcuts
-    useKeyboardShortcuts();
+    useKeyboardShortcuts(!showWelcome && !isLoading);
 
     const { t } = useTranslation();
 
@@ -49,19 +54,18 @@ function GameContent() {
                     <SettingsBar />
                 </div>
                 <div className="text-center">
-                    <p className="text-gray-600">{t("common.loading")}</p>
+                    <p className="text-muted-foreground">{t("common.loading")}</p>
                 </div>
             </>
         );
     }
 
-    // Show welcome screen if not started yet and no game exists
-    if (showWelcome && (!game || game.status === "setup")) {
-        return <WelcomeScreen onStart={() => setShowWelcome(false)} />;
+    if (showWelcome) {
+        return <WelcomeScreen onStart={() => navigate(scorerPath)} />;
     }
 
     if (!game || game.status === "setup") {
-        return <GameSetup />;
+        return <GameSetup back={() => navigate(homePath)} />;
     }
 
     // Show initial dice roll ONLY at the start of round 1, before any gameplay
@@ -92,70 +96,7 @@ function GameContent() {
         return <GameEndScreen />;
     }
 
-    return (
-        <div className="space-y-6">
-            <div className="flex justify-end mb-2">
-                <SettingsBar />
-            </div>
-            <div className="text-center">
-                <div className="flex items-center justify-between mb-2 gap-2">
-                    <div className="flex-1" />
-                    <div className="flex-1">
-                        <h1 className="text-4xl font-bold text-gray-800">{t("game.title")}</h1>
-                        <p className="text-sm text-gray-500">{t("game.round", { number: game.roundNumber })}</p>
-                    </div>
-                    <div className="flex-1 flex justify-end gap-2 flex-wrap">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => undo()}
-                            disabled={!canUndo}
-                            title={
-                                canUndo ? t("menu.undoLastAction") + " (or press Cmd/Ctrl+Z)" : t("menu.cannotUndo")
-                            }
-                            aria-label={canUndo ? t("menu.undoLastAction") : t("menu.cannotUndo")}
-                        >
-                            <Undo2 className="w-4 h-4 mr-2" aria-hidden="true" />
-                            <span>{t("common.undo")}</span>
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => redo()}
-                            disabled={!canRedo}
-                            title={
-                                canRedo
-                                    ? t("menu.redoLastAction") + " (or press Cmd/Ctrl+Y or Cmd/Ctrl+Shift+Z)"
-                                    : t("menu.cannotRedo")
-                            }
-                            aria-label={canRedo ? t("menu.redoLastAction") : t("menu.cannotRedo")}
-                        >
-                            <Redo2 className="w-4 h-4 mr-2" aria-hidden="true" />
-                            <span>{t("common.redo")}</span>
-                        </Button>
-                        <HelpDialog />
-                        <GameMenu />
-                    </div>
-                </div>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Main game area */}
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <ScoreDisplay />
-                        <DiceRoll />
-                    </div>
-                    <Board />
-                </div>
-
-                {/* Game log sidebar */}
-                <div className="lg:col-span-1 space-y-6">
-                    <GameLog />
-                    <AnalyticsDashboard />
-                </div>
-            </div>
-        </div>
-    );
+    return <Table />;
 }
 
 function App() {

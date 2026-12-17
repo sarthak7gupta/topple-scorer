@@ -24,7 +24,7 @@ export type GameAction =
               playerOrder?: string[];
           };
       }
-    | { type: "ROLL_DICE"; payload: { playerId: string } }
+    | { type: "ROLL_DICE"; payload: { playerId: string; value?: Game["diceRoll"] } }
     | {
           type: "PLACE_PIECE";
           payload: {
@@ -78,9 +78,9 @@ function createPlayer(
         color2,
         score: 0,
         scoreByColor,
-        piecesRemaining: 12,
+        piecesRemaining: isTwoPlayerMode ? 24 : 12,
         piecesRemainingByColor,
-        totalPieces: 12,
+        totalPieces: isTwoPlayerMode ? 24 : 12,
         order,
         isActive: false,
     };
@@ -117,6 +117,7 @@ function initializeGame(config: GameConfig): Game {
         currentPlayerIndex: 0, // Will be updated after initial dice roll
         roundNumber: 1,
         victoryPoints: config.victoryPoints,
+        mode: config.mode,
         board: createEmptyBoard(),
         diceRoll: undefined,
         toppleOccurred: false,
@@ -254,7 +255,8 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
             const finalActivePlayer = playersToUse[state.currentPlayerIndex];
             if (!finalActivePlayer) return state;
 
-            const roll = rollDice();
+            if (state.diceRoll) return state;
+            const roll = action.payload.value ?? rollDice();
             const logEntries = Array.isArray(state.log) ? state.log : [];
             const logEntry = {
                 id: uuidv4(),
@@ -425,7 +427,15 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
                 const lastPlayer = finalPlayers[lastPlayerIndex];
                 if (lastPlayer) {
                     finalPlayers = finalPlayers.map((p, i) =>
-                        i === lastPlayerIndex ? { ...p, score: p.score - 3 } : p
+                        i === lastPlayerIndex
+                            ? {
+                                  ...p,
+                                  score: p.score - 3,
+                                  scoreByColor: p.scoreByColor
+                                      ? { ...p.scoreByColor, [pieceColor]: p.scoreByColor[pieceColor] - 3 }
+                                      : undefined,
+                              }
+                            : p
                     );
 
                     // Add penalty log entry
@@ -494,7 +504,7 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
 
             const { playerId } = action.payload;
             const previousPlayerIndex =
-                state.currentPlayerIndex > 0 ? state.currentPlayerIndex - 1 : state.players.length - 1;
+                (state.players.findIndex((p) => p.id === playerId) + state.players.length - 1) % state.players.length;
             const previousPlayer = state.players[previousPlayerIndex];
             const causingPlayer = state.players.find((p) => p.id === playerId);
 
@@ -504,45 +514,10 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
             const newPlayers = state.players.map((p) => {
                 if (p.id === playerId) {
                     // In 2-player mode, we need to determine which color to penalize
-                    // For now, we'll apply the penalty to the total score
-                    // In a more sophisticated implementation, we could track which color caused the topple
-                    let newScore = p.score - 10;
-                    let newScoreByColor = p.scoreByColor;
-
-                    if (p.color2 && newScoreByColor) {
-                        // Apply penalty to both colors proportionally, or to the color with more pieces
-                        // For simplicity, apply to the color that was last played
-                        // We'll need to track the last played color, but for now, split evenly
-                        const color1Score = newScoreByColor[p.color] || 0;
-                        const color2Score = newScoreByColor[p.color2] || 0;
-                        const totalColorScore = color1Score + color2Score;
-
-                        if (totalColorScore > 0) {
-                            // Split penalty proportionally
-                            const color1Penalty = Math.round((color1Score / totalColorScore) * 10);
-                            const color2Penalty = 10 - color1Penalty;
-
-                            newScoreByColor = {
-                                ...newScoreByColor,
-                                [p.color]: Math.max(0, color1Score - color1Penalty),
-                                [p.color2]: Math.max(0, color2Score - color2Penalty),
-                            };
-                            newScore = Object.values(newScoreByColor).reduce((sum, score) => sum + score, 0);
-                        } else {
-                            // No score yet, apply to first color
-                            newScoreByColor = {
-                                ...newScoreByColor,
-                                [p.color]: Math.max(0, (newScoreByColor[p.color] || 0) - 10),
-                            };
-                            newScore = Object.values(newScoreByColor).reduce((sum, score) => sum + score, 0);
-                        }
-                    }
-
-                    return {
-                        ...p,
-                        score: newScore,
-                        scoreByColor: newScoreByColor,
-                    };
+                    const scoreByColor = p.scoreByColor
+                        ? { ...p.scoreByColor, [p.color]: p.scoreByColor[p.color] - 10 }
+                        : undefined;
+                    return { ...p, score: p.score - 10, scoreByColor };
                 }
                 if (p.id === previousPlayer.id) {
                     // Bonus goes to previous player
@@ -616,7 +591,7 @@ export function gameReducer(state: Game | null, action: GameAction): Game | null
 
         case "END_ROUND": {
             if (!state) return state;
-            return endRound(state);
+            return endRound({ ...state, status: "roundEnd" });
         }
 
         case "START_NEW_ROUND": {

@@ -1,25 +1,13 @@
-import { defineConfig, devices } from '@playwright/test'
-
+import { defineConfig } from "@playwright/test";
+const baseURL = process.env.TOPPLE_URL || "http://localhost:5173/";
 export default defineConfig({
-  testDir: './tests/e2e',
-  fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
-  use: {
-    baseURL: 'http://localhost:5173',
-    trace: 'on-first-retry',
-  },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-  ],
-  webServer: {
-    command: 'pnpm run dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
-  },
-})
+    testDir: "./tests/e2e",
+    fullyParallel: true,
+    workers: 3,
+    retries: process.env.CI ? 1 : 0,
+    forbidOnly: !!process.env.CI,
+    use: { baseURL, channel: process.env.CHROME_CHANNEL, trace: "retain-on-failure" },
+    webServer: process.env.TOPPLE_URL
+        ? undefined
+        : { command: "npm run dev -- --port 5173 --strictPort", url: baseURL, reuseExistingServer: !process.env.CI },
+});

@@ -37,7 +37,7 @@ export function GameLog() {
                 aria-atomic="false"
             >
                 {events.length === 0 ? (
-                    <div className="text-base text-gray-500 text-center py-4">{t("log.noEvents")}</div>
+                    <div className="text-base text-muted-foreground text-center py-4">{t("log.noEvents")}</div>
                 ) : (
                     <ul className="space-y-3 m-0 p-0 list-none">
                         {events.map((event: GameLogEntry) => {
@@ -79,7 +79,7 @@ export function GameLog() {
                             } else if (event.type === "placement") {
                                 badgeClass = "bg-yellow-100 text-yellow-800 border-yellow-300 text-sm px-2 py-0.5";
                             } else {
-                                badgeClass = "bg-gray-100 text-gray-800 border-gray-300 text-sm px-2 py-0.5";
+                                badgeClass = "bg-muted text-foreground border-border text-sm px-2 py-0.5";
                             }
 
                             let playerNameLabel = "";
@@ -100,7 +100,7 @@ export function GameLog() {
                             return (
                                 <li
                                     key={event.id}
-                                    className="text-sm p-3 rounded border bg-white hover:bg-gray-50 transition-colors"
+                                    className="text-sm p-3 rounded border bg-card hover:bg-accent/60 transition-colors"
                                     aria-label={ariaLabel}
                                 >
                                     <div className="flex items-start justify-between gap-2">
@@ -118,9 +118,9 @@ export function GameLog() {
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-gray-700 text-base">{event.message}</div>
+                                            <div className="text-foreground text-base">{event.message}</div>
                                             {event.playerName && (
-                                                <div className="text-sm text-gray-500">{event.playerName}</div>
+                                                <div className="text-sm text-muted-foreground">{event.playerName}</div>
                                             )}
                                         </div>
                                     </div>

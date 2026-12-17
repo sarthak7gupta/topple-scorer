@@ -81,6 +81,7 @@ export interface Game {
     players: Player[];
     currentPlayerIndex: number;
     roundNumber: number;
+    mode?: "digital" | "physical";
     victoryPoints: number;
     board: Board;
     diceRoll?: DiceRoll;
@@ -96,6 +97,7 @@ export interface Game {
 export interface GameConfig {
     playerCount: number;
     players: PlayerConfig[];
+    mode?: "digital" | "physical";
     victoryPoints: number;
     soundEnabled?: boolean; // Optional for backward compatibility
 }

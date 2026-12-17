@@ -19,7 +19,9 @@
     "welcome": {
         "title": "Marcador de Topple",
         "subtitle": "Rastrea puntajes y gestiona tu juego de mesa Topple",
-        "startButton": "Comenzar"
+        "resumeGame": "Continuar partida",
+        "viewResults": "Ver resultados",
+        "startButton": "Configurar"
     },
     "game": {
         "title": "Marcador de Topple",
@@ -87,13 +89,24 @@
         "placeAnywhere": "Colocar en cualquier lugar",
         "turnActions": "Acciones del Turno",
         "selectColor": "Seleccionar Color",
-        "piecesRemaining": "piezas"
+        "piecesRemaining": "piezas",
+        "rolling": "Lanzando…"
     },
     "board": {
         "title": "Tablero de juego",
         "description": "Cuadrícula de tablero de juego 5x5. Usa las teclas de flecha para navegar celdas, Enter o Espacio para colocar pieza",
         "cell": "Celda en fila {{row}}, columna {{col}}, nivel {{level}}, {{pieces}} piezas",
-        "validPlacement": ". Ubicación de colocación válida. Presiona Enter o Espacio para colocar pieza."
+        "validPlacement": ". Ubicación de colocación válida. Presiona Enter o Espacio para colocar pieza.",
+        "resetView": "Restablecer vista",
+        "dragToRotate": "Arrastra para girar · Pellizca o desplaza para ampliar",
+        "top": "Vista superior",
+        "plus": "Acercar",
+        "minus": "Alejar",
+        "left": "Girar a la izquierda",
+        "right": "Girar a la derecha",
+        "up": "Inclinar arriba",
+        "down": "Inclinar abajo",
+        "moves": "Últimas jugadas"
     },
     "scoring": {
         "title": "Puntuaciones de jugadores",
@@ -285,5 +298,34 @@
         "remember3": "¡Busca múltiples posibilidades de puntuación!",
         "winning": "Ganar el Juego",
         "winningDescription": "Una ronda termina cuando ha ocurrido un derribo o cuando todas las piezas han sido jugadas. Si no ha ocurrido un derribo durante una ronda, las piezas se retiran del tablero y la puntuación y el juego continúan. Incluso si un jugador alcanza el número requerido de puntos durante una ronda, el juego no termina hasta que todas las piezas hayan sido jugadas o haya ocurrido un derribo. Si más de un jugador alcanza el número requerido de puntos en ese momento, el jugador con la mayor cantidad de puntos totales gana."
+    },
+    "new": {
+        "group": "2–4 jugadores · Un dispositivo",
+        "head": "Tú apilas.",
+        "accent": "Contamos.",
+        "about": "El marcador para tu juego de mesa Topple. Sigue los turnos, las pilas y las caídas en una pantalla.",
+        "step0": "Prepara la mesa",
+        "body0": "Elige colores, nombres y una meta.",
+        "step1": "Tira y coloca",
+        "body1": "Tira aquí o usa tu dado. Toca la casilla jugada y calculamos los puntos.",
+        "step2": "¿Quién gana?",
+        "body2": "Sumamos filas, pilas y penalizaciones. Al alcanzar la meta, termina la ronda para ver quién gana.",
+        "digital": "Dado virtual",
+        "physical": "Dado real",
+        "digitalHint": "Tira aquí y toca la casilla para contar los puntos.",
+        "physicalHint": "Indica el resultado y toca la casilla donde jugaste.",
+        "choose": "Elige quién empieza.",
+        "large": "Botones grandes",
+        "awake": "Mantener pantalla activa",
+        "buzz": "Vibración",
+        "denied": "Bloqueo no disponible",
+        "enter": "Tu tirada",
+        "again": "Jugar de nuevo",
+        "share": "Compartir",
+        "best": "Mejor turno",
+        "wins": "Victorias",
+        "history": "Totales por ronda",
+        "comeback": "Remontada",
+        "games": "Partidas"
     }
 }

@@ -124,7 +124,7 @@ export function startNewRound(game: Game): Game {
 
         return {
             ...p,
-            piecesRemaining: 12,
+            piecesRemaining: p.color2 ? 24 : 12,
             piecesRemainingByColor,
             isActive: i === 0, // Set first player as active
         };

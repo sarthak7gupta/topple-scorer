@@ -19,7 +19,9 @@
     "welcome": {
         "title": "Topple Scorer",
         "subtitle": "Track scores and manage your Topple board game",
-        "startButton": "Begin"
+        "resumeGame": "Resume Game",
+        "viewResults": "View Results",
+        "startButton": "Begin setup"
     },
     "game": {
         "title": "Topple Scorer",
@@ -87,13 +89,24 @@
         "placeAnywhere": "Place anywhere",
         "turnActions": "Turn Actions",
         "selectColor": "Select Color",
-        "piecesRemaining": "pieces"
+        "piecesRemaining": "pieces",
+        "rolling": "Rolling…"
     },
     "board": {
         "title": "Game board",
         "description": "5x5 game board grid. Use arrow keys to navigate cells, Enter or Space to place piece",
         "cell": "Cell at row {{row}}, column {{col}}, level {{level}}, {{pieces}} pieces",
-        "validPlacement": ". Valid placement location. Press Enter or Space to place piece."
+        "validPlacement": ". Valid placement location. Press Enter or Space to place piece.",
+        "resetView": "Reset view",
+        "dragToRotate": "Drag to rotate · Pinch or scroll to zoom",
+        "top": "Top view",
+        "plus": "Zoom in",
+        "minus": "Zoom out",
+        "left": "Rotate left",
+        "right": "Rotate right",
+        "up": "Tilt up",
+        "down": "Tilt down",
+        "moves": "Recent moves"
     },
     "scoring": {
         "title": "Player scores",
@@ -285,5 +298,34 @@
         "remember3": "Look for multiple scoring possibilities!",
         "winning": "Winning the Game",
         "winningDescription": "A round ends when a topple has occurred or when all the pieces have been played. If a topple has not occurred during a round, the pieces are removed from the board and the scoring and play continue. Even if a player reaches the required number of points during a round, the game is not over until all the pieces have been played or a topple has occurred. If more than one player reaches the required number of points at that time, the player with the highest total points wins."
+    },
+    "new": {
+        "group": "2–4 players · One device",
+        "head": "You stack.",
+        "accent": "We score.",
+        "about": "A scorekeeper for your physical Topple game. Track every turn, stack and topple on one shared screen.",
+        "step0": "Set the table",
+        "body0": "Pick your colours, add names and set a winning score.",
+        "step1": "Roll and place",
+        "body1": "Roll here or use your own die. Tap where you placed your piece and we’ll calculate the points.",
+        "step2": "See who wins",
+        "body2": "We tally rows, stacks and penalties. Reach the target and finish the round to crown the winner.",
+        "digital": "App dice",
+        "physical": "Real dice",
+        "digitalHint": "Roll here and tap the matching spot for automatic scoring.",
+        "physicalHint": "Enter your die result and tap the spot where you placed your piece.",
+        "choose": "Tap the player who goes first.",
+        "large": "Large controls",
+        "awake": "Keep screen awake",
+        "buzz": "Vibration",
+        "denied": "Screen lock unavailable",
+        "enter": "Enter your roll",
+        "again": "Play again",
+        "share": "Share results",
+        "best": "Best turn",
+        "wins": "Wins",
+        "history": "Round totals",
+        "comeback": "Biggest recovery",
+        "games": "Games"
     }
 }

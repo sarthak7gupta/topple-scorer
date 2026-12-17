@@ -9,180 +9,20 @@ import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Settings } from "lucide-react";
+import { Dices, Settings } from "lucide-react";
 import type { PlayerColor } from "../../lib/types/player";
-
-// Dice face component that displays dots in the pattern of a real die
-function DiceFace({ value, opacity = 1 }: Readonly<{ value: number; opacity?: number }>) {
-    const dotPositions: Record<number, Array<{ row: number; col: number }>> = {
-        1: [{ row: 2, col: 2 }],
-        2: [
-            { row: 1, col: 1 },
-            { row: 3, col: 3 },
-        ],
-        3: [
-            { row: 1, col: 1 },
-            { row: 2, col: 2 },
-            { row: 3, col: 3 },
-        ],
-        4: [
-            { row: 1, col: 1 },
-            { row: 1, col: 3 },
-            { row: 3, col: 1 },
-            { row: 3, col: 3 },
-        ],
-        5: [
-            { row: 1, col: 1 },
-            { row: 1, col: 3 },
-            { row: 2, col: 2 },
-            { row: 3, col: 1 },
-            { row: 3, col: 3 },
-        ],
-        6: [
-            { row: 1, col: 1 },
-            { row: 1, col: 3 },
-            { row: 2, col: 1 },
-            { row: 2, col: 3 },
-            { row: 3, col: 1 },
-            { row: 3, col: 3 },
-        ],
-    };
-
-    const dots = dotPositions[value] || [];
-
-    return (
-        <div
-            className="flex items-center justify-center bg-white border-2 border-gray-800 rounded-xl shadow-lg p-3 transition-opacity duration-200"
-            style={{
-                opacity,
-                width: "92px",
-                height: "92px",
-                flexShrink: 0,
-            }}
-            aria-label={`Dice showing ${value}`}
-        >
-            <div className="grid grid-cols-3 gap-1 w-16 h-16">
-                {Array.from({ length: 9 }).map((_, index) => {
-                    const row = Math.floor(index / 3) + 1;
-                    const col = (index % 3) + 1;
-                    const hasDot = dots.some((dot) => dot.row === row && dot.col === col);
-                    return (
-                        <div key={`dot-${row}-${col}`} className="flex items-center justify-center">
-                            <div
-                                className={`w-3 h-3 bg-gray-800 rounded-full transition-all duration-150 ease-in-out ${
-                                    hasDot ? "opacity-100 scale-100" : "opacity-0 scale-75"
-                                }`}
-                            />
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-}
-
-// Slot machine style dice component with vertical scrolling animation
-function SlotMachineDice({
-    value,
-    isRolling,
-    opacity = 1,
-}: Readonly<{ value: number; isRolling: boolean; opacity?: number }>) {
-    // Dice face size: w-16 (64px) + h-16 (64px) + p-3 (12px each side = 24px) + border-2 (2px each side = 4px) = 92px
-    const diceSize = 92;
-    const [scrollPosition, setScrollPosition] = useState(0);
-    const animationRef = useRef<number | null>(null);
-    const startTimeRef = useRef<number | null>(null);
-
-    useEffect(() => {
-        if (isRolling) {
-            // Start continuous scrolling animation (slot machine effect)
-            startTimeRef.current = Date.now();
-            const startPosition = Math.random() * diceSize * 6; // Random starting position
-            setScrollPosition(startPosition);
-            let isAnimating = true;
-
-            const animate = () => {
-                if (!isAnimating) return;
-
-                const elapsed = Date.now() - (startTimeRef.current || 0);
-                const speed = 0.8; // pixels per millisecond - faster scrolling
-                const newPosition = startPosition + elapsed * speed;
-
-                // Keep scrolling (will wrap around due to repeating dice strip)
-                setScrollPosition(newPosition % (diceSize * 6));
-
-                animationRef.current = requestAnimationFrame(animate);
-            };
-
-            animationRef.current = requestAnimationFrame(animate);
-
-            return () => {
-                isAnimating = false;
-                if (animationRef.current) {
-                    cancelAnimationFrame(animationRef.current);
-                }
-            };
-        } else if (value) {
-            // Animation finished, smoothly settle on final value
-            const targetPosition = (value - 1) * diceSize;
-            setScrollPosition(targetPosition);
-        }
-    }, [isRolling, value, diceSize]);
-
-    // Create a long strip of dice faces (1-6 repeated multiple times)
-    const diceStrip = Array.from({ length: 24 }, (_, i) => (i % 6) + 1);
-
-    return (
-        <div
-            className="relative overflow-hidden rounded-xl"
-            style={{
-                width: `${diceSize}px`,
-                height: `${diceSize}px`,
-                opacity,
-            }}
-            aria-label={`Dice showing ${value}`}
-        >
-            <div
-                className="absolute top-0 left-0"
-                style={{
-                    transform: `translateY(-${scrollPosition}px)`,
-                    transition: isRolling ? "none" : "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                    willChange: isRolling ? "transform" : "auto",
-                }}
-            >
-                {diceStrip.map((diceValue, index) => (
-                    <div
-                        key={`dice-${index}-${diceValue}`}
-                        className="flex items-center justify-center"
-                        style={{
-                            height: `${diceSize}px`,
-                            width: `${diceSize}px`,
-                        }}
-                    >
-                        <DiceFace value={diceValue} opacity={1} />
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
+import { Dice3D } from "./Dice3D";
 
 export function DiceRoll() {
     const { t } = useTranslation();
     const { game, rollDice, currentPlayer, triggerTopple, selectedColor, setSelectedColor } = useGameState();
     const { playSound } = useSound();
     const [isRolling, setIsRolling] = useState(false);
-    const [animatedValue, setAnimatedValue] = useState<number | null>(null);
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const previousDiceRollRef = useRef<number | null>(null);
     const isButtonRollRef = useRef<boolean>(false);
     const [showPlayerSelect, setShowPlayerSelect] = useState(false);
     const [selectedTopplePlayerId, setSelectedTopplePlayerId] = useState<string | null>(null);
-
-    // Generate random number between 1 and 6
-    const getRandomDiceValue = (): number => {
-        return Math.floor(Math.random() * 6) + 1;
-    };
 
     // Cleanup interval on unmount
     useEffect(() => {
@@ -203,15 +43,12 @@ export function DiceRoll() {
 
             // Play dice rolling sound effect (MP3 file)
             if (getSoundEnabled()) {
-                const baseUrl = ((import.meta as any).env?.BASE_URL || "/topple-scorer/") as string;
+                const baseUrl = ((import.meta as any).env?.BASE_URL || "/") as string;
                 const diceAudio = new Audio(`${baseUrl}assets/dice.mp3`);
                 diceAudio.play().catch((error) => {
                     console.warn("Failed to play dice sound:", error);
                 });
             }
-
-            // Set a random initial value for the slot machine animation
-            setAnimatedValue(getRandomDiceValue());
 
             // After 1000ms, stop the rolling state
             setTimeout(() => {
@@ -227,13 +64,6 @@ export function DiceRoll() {
         // Update the ref to track the previous dice roll value
         previousDiceRollRef.current = game?.diceRoll || null;
     }, [game?.diceRoll, isRolling, playSound]);
-
-    // Clear animated value when game.diceRoll is set (after animation completes)
-    useEffect(() => {
-        if (game?.diceRoll && animatedValue !== null && !isRolling) {
-            setAnimatedValue(null);
-        }
-    }, [game?.diceRoll, animatedValue, isRolling]);
 
     // Find the last player who placed a piece (default to current player)
     const lastPlayerWhoPlacedPiece = useMemo(() => {
@@ -269,15 +99,11 @@ export function DiceRoll() {
         isButtonRollRef.current = true; // Mark that this roll was initiated by the button
 
         // Play dice rolling sound effect (MP3 file)
-        const baseUrl = ((import.meta as any).env?.BASE_URL || "/topple-scorer/") as string;
+        const baseUrl = ((import.meta as any).env?.BASE_URL || "/") as string;
         const diceAudio = new Audio(`${baseUrl}assets/dice.mp3`);
         diceAudio.play().catch((error) => {
             console.warn("Failed to play dice sound:", error);
         });
-
-        // Set a random initial value for the slot machine animation
-        // The slot machine will scroll and then settle on the final value
-        setAnimatedValue(getRandomDiceValue());
 
         // After 1000ms, perform the actual roll
         setTimeout(() => {
@@ -285,7 +111,6 @@ export function DiceRoll() {
             setIsRolling(false);
             // Play the completion sound after roll is done
             playSound("dice");
-            // animatedValue will be cleared by useEffect when game.diceRoll is set
         }, 1000);
     };
 
@@ -396,7 +221,7 @@ export function DiceRoll() {
                                                     <span>{t(colorInfo.nameKey)}</span>
                                                 </div>
                                                 {isTwoPlayerMode && (
-                                                    <span className="text-xs text-gray-500">
+                                                    <span className="text-xs text-muted-foreground">
                                                         ({remaining} {t("dice.piecesRemaining")})
                                                     </span>
                                                 )}
@@ -411,54 +236,39 @@ export function DiceRoll() {
 
                 {/* Dice Roll Section */}
                 <div className="space-y-2">
-                    {game.diceRoll || animatedValue !== null || isRolling ? (
-                        <div className="text-center space-y-3">
-                            <div className="flex justify-center">
-                                <SlotMachineDice
-                                    value={(isRolling && animatedValue !== null ? animatedValue : game.diceRoll) || 1}
-                                    isRolling={isRolling}
-                                    opacity={isRolling ? 0.9 : 1}
-                                />
+                    {game.diceRoll || isRolling ? (
+                        <div className="space-y-3 text-center">
+                            <div className="flex justify-center pt-1">
+                                <Dice3D value={game.diceRoll || 1} isRolling={isRolling} />
                             </div>
                             {!isRolling && game.diceRoll && (
-                                <div className="mt-2">
-                                    <Badge className="text-sm border">
-                                        {game.diceRoll === 1 && t("dice.placeCenterOnly")}
-                                        {game.diceRoll >= 2 &&
-                                            game.diceRoll <= 5 &&
-                                            t("dice.placeOnLevel", {
-                                                level: game.diceRoll,
-                                            })}
-                                        {game.diceRoll === 6 && t("dice.placeAnywhere")}
-                                    </Badge>
-                                </div>
+                                <Badge className="bg-accent px-3 py-1 text-sm text-accent-foreground">
+                                    {game.diceRoll === 1 && t("dice.placeCenterOnly")}
+                                    {game.diceRoll >= 2 &&
+                                        game.diceRoll <= 5 &&
+                                        t("dice.placeOnLevel", {
+                                            level: game.diceRoll,
+                                        })}
+                                    {game.diceRoll === 6 && t("dice.placeAnywhere")}
+                                </Badge>
                             )}
                         </div>
                     ) : (
-                        <div className="text-center space-y-2">
-                            <button
+                        <div className="space-y-2 text-center">
+                            <Button
                                 onClick={handleRoll}
                                 disabled={!canRoll}
-                                className={`
-                  text-4xl transition-transform duration-200 hover:scale-110 active:scale-95
-                  ${canRoll ? "cursor-pointer" : "cursor-not-allowed opacity-50"}
-                `}
+                                size="lg"
+                                className="h-14 w-full text-lg"
                                 title={canRoll ? t("dice.clickToRollShortcut") : t("dice.cannotRoll")}
                                 aria-label={canRoll ? t("dice.rollDice") : t("dice.cannotRoll")}
                                 aria-describedby="turn-actions-description"
                             >
-                                🎲
-                            </button>
-                            <Button
-                                onClick={handleRoll}
-                                disabled={!canRoll}
-                                className="w-full text-lg py-6"
-                                aria-label={canRoll ? t("dice.rollDice") : t("dice.cannotRoll")}
-                            >
+                                <Dices className="!size-5" aria-hidden="true" />
                                 {t("dice.rollDice")}
                             </Button>
                             {!canRoll && (
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm text-muted-foreground">
                                     {currentPlayer ? t("game.waitingForTurn") : t("dice.noActivePlayer")}
                                 </p>
                             )}
@@ -471,7 +281,7 @@ export function DiceRoll() {
                     <p className="text-sm font-semibold text-foreground mb-2">{t("topple.title")}</p>
                     <p className="text-sm text-muted-foreground mb-3">{t("topple.description")}</p>
                     <div className="flex items-center gap-2">
-                        <div className="flex-1 flex items-center gap-2 p-2 bg-muted rounded-md">
+                        <div className="well flex flex-1 items-center gap-2 rounded-xl bg-muted p-2">
                             <span className="text-sm text-muted-foreground">{t("topple.penaltyPlayer")}:</span>
                             <span className="text-sm font-semibold text-foreground">
                                 {topplePlayer?.name || t("topple.noPlayer")}
@@ -492,13 +302,14 @@ export function DiceRoll() {
                         onClick={handleTopple}
                         disabled={!canTopple || !topplePlayer}
                         variant="destructive"
-                        className="w-full text-lg py-6"
+                        size="lg"
+                        className="h-14 w-full text-lg"
                         aria-label={canTopple ? t("topple.ariaLabel") : t("topple.cannotMarkToppled")}
                         aria-describedby="turn-actions-description"
                     >
                         {canTopple ? <>{t("topple.button")}?</> : t("topple.cannotMarkToppled")}
                     </Button>
-                    <p className="text-sm text-gray-500">{t("topple.message")}</p>
+                    <p className="text-sm text-muted-foreground">{t("topple.message")}</p>
                 </div>
 
                 {/* Player Selection Dialog */}

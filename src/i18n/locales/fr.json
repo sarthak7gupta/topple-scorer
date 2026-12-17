@@ -19,7 +19,9 @@
     "welcome": {
         "title": "Marqueur Topple",
         "subtitle": "Suivez les scores et gérez votre jeu de société Topple",
-        "startButton": "Commencer"
+        "resumeGame": "Reprendre la partie",
+        "viewResults": "Voir les résultats",
+        "startButton": "Préparer la partie"
     },
     "game": {
         "title": "Marqueur Topple",
@@ -87,13 +89,24 @@
         "placeAnywhere": "Placer n'importe où",
         "turnActions": "Actions du Tour",
         "selectColor": "Sélectionner la Couleur",
-        "piecesRemaining": "pièces"
+        "piecesRemaining": "pièces",
+        "rolling": "Lancer en cours…"
     },
     "board": {
         "title": "Plateau de jeu",
         "description": "Grille de plateau de jeu 5x5. Utilisez les flèches pour naviguer entre les cellules, Entrée ou Espace pour placer une pièce",
         "cell": "Cellule à la ligne {{row}}, colonne {{col}}, niveau {{level}}, {{pieces}} pièces",
-        "validPlacement": ". Emplacement de placement valide. Appuyez sur Entrée ou Espace pour placer une pièce."
+        "validPlacement": ". Emplacement de placement valide. Appuyez sur Entrée ou Espace pour placer une pièce.",
+        "resetView": "Réinitialiser la vue",
+        "dragToRotate": "Glissez pour tourner · Pincez ou défilez pour zoomer",
+        "top": "Vue du dessus",
+        "plus": "Zoom avant",
+        "minus": "Zoom arrière",
+        "left": "Tourner à gauche",
+        "right": "Tourner à droite",
+        "up": "Incliner vers le haut",
+        "down": "Incliner vers le bas",
+        "moves": "Derniers coups"
     },
     "scoring": {
         "title": "Scores des joueurs",
@@ -285,5 +298,34 @@
         "remember3": "Cherchez plusieurs possibilités de marquage !",
         "winning": "Gagner le Jeu",
         "winningDescription": "Un tour se termine lorsqu'un renversement s'est produit ou lorsque toutes les pièces ont été jouées. Si un renversement ne s'est pas produit pendant un tour, les pièces sont retirées du plateau et le marquage et le jeu continuent. Même si un joueur atteint le nombre requis de points pendant un tour, le jeu n'est pas terminé jusqu'à ce que toutes les pièces aient été jouées ou qu'un renversement se soit produit. Si plus d'un joueur atteint le nombre requis de points à ce moment-là, le joueur avec le plus grand nombre de points totaux gagne."
+    },
+    "new": {
+        "group": "2 à 4 joueurs · Un appareil",
+        "head": "Vous empilez.",
+        "accent": "On compte.",
+        "about": "Le compteur de votre jeu Topple. Suivez les tours, les piles et les chutes sur un seul écran.",
+        "step0": "Préparez la partie",
+        "body0": "Choisissez les couleurs, les noms et le score cible.",
+        "step1": "Lancez et placez",
+        "body1": "Lancez le dé ici ou utilisez le vôtre. Touchez la case jouée et nous calculons les points.",
+        "step2": "Qui gagne ?",
+        "body2": "Les lignes, piles et pénalités sont comptées. Terminez la manche après avoir atteint la cible.",
+        "digital": "Dé virtuel",
+        "physical": "Dé réel",
+        "digitalHint": "Lancez le dé ici et touchez la case pour compter les points.",
+        "physicalHint": "Entrez le résultat du dé et touchez la case jouée.",
+        "choose": "Qui commence ?",
+        "large": "Grands boutons",
+        "awake": "Garder l’écran actif",
+        "buzz": "Vibration",
+        "denied": "Verrouillage indisponible",
+        "enter": "Résultat du dé",
+        "again": "Rejouer",
+        "share": "Partager",
+        "best": "Meilleur tour",
+        "wins": "Victoires",
+        "history": "Totaux par manche",
+        "comeback": "Remontée",
+        "games": "Parties"
     }
 }

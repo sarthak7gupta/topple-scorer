@@ -43,7 +43,7 @@ export function ToppleButton() {
                         playerName: currentPlayer.name,
                     })}
                 </Button>
-                <p className="text-xs text-gray-500 mt-1.5 text-center">{t("topple.message")}</p>
+                <p className="text-xs text-muted-foreground mt-1.5 text-center">{t("topple.message")}</p>
             </CardContent>
         </Card>
     );

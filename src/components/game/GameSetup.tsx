@@ -1,450 +1,206 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ArrowLeft, ArrowUp, ArrowDown, HelpCircle } from "lucide-react";
 import { useGameState } from "../../hooks/useGameState";
 import { validateGameConfig } from "../../lib/game/validation";
 import { loadGameConfig, saveGameConfig } from "../../lib/utils/storage";
 import { getSoundEnabled } from "../../lib/utils/sound";
-import type { GameConfig, PlayerConfig } from "../../lib/types/game";
-import type { PlayerColor } from "../../lib/types/player";
+import type { GameConfig, PlayerConfig, PlayerColor } from "../../lib/types/game";
 import { Button } from "../ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { Label } from "../ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Input } from "../ui/input";
+import { Select, SelectContent, SelectTrigger, SelectValue, SelectItem } from "../ui/select";
 import { Tutorial } from "../tutorial/Tutorial";
-import { HelpCircle } from "lucide-react";
-import { SettingsBar } from "../settings/SettingsBar";
 
-const PLAYER_COLORS: PlayerColor[] = ["pink", "yellow", "orange", "purple"];
-// Note: Only pink, yellow, orange, and purple colors are currently supported
-
-export function GameSetup() {
-    const { t } = useTranslation();
-    const { setupGame, game } = useGameState();
-
-    const colorMap: Record<PlayerColor, { nameKey: string; bg: string; border: string }> = {
-        pink: {
-            nameKey: "setup.pink",
-            bg: "bg-pink-piece",
-            border: "border-pink-500",
-        },
-        yellow: {
-            nameKey: "setup.yellow",
-            bg: "bg-yellow-piece",
-            border: "border-yellow-500",
-        },
-        orange: {
-            nameKey: "setup.orange",
-            bg: "bg-orange-piece",
-            border: "border-orange-500",
-        },
-        purple: {
-            nameKey: "setup.purple",
-            bg: "bg-purple-piece",
-            border: "border-purple-500",
-        },
-    };
-
-    // Load saved configuration or use defaults
-    const savedConfig = loadGameConfig();
-    const [playerCount, setPlayerCount] = useState<number>(savedConfig?.playerCount || 3);
-    const [victoryPoints, setVictoryPoints] = useState<number>(savedConfig?.victoryPoints || 100);
-    const [players, setPlayers] = useState<PlayerConfig[]>(() => {
-        if (savedConfig?.players && savedConfig.players.length > 0) {
-            // Restore saved players, ensuring order is correct
-            const sortedPlayers = savedConfig.players.slice().sort((a, b) => a.order - b.order);
-            return sortedPlayers.map((p, i) => ({ ...p, order: i }));
-        }
-        // Default players
-        return [
-            {
-                name: t("setup.playerDefault", { number: 1 }),
-                color: "pink",
-                order: 0,
-            },
-            {
-                name: t("setup.playerDefault", { number: 2 }),
-                color: "yellow",
-                order: 1,
-            },
-            {
-                name: t("setup.playerDefault", { number: 3 }),
-                color: "orange",
-                order: 2,
-            },
-        ];
-    });
+const colors: PlayerColor[] = ["pink", "yellow", "orange", "purple"];
+export function GameSetup({ back }: { back?: () => void }) {
+    const { t } = useTranslation(),
+        { setupGame } = useGameState();
+    const [saved] = useState(loadGameConfig);
+    const [players, setPlayers] = useState<PlayerConfig[]>(
+        () =>
+            saved?.players ??
+            colors
+                .slice(0, 3)
+                .map((color, order) => ({ color, order, name: t("setup.playerDefault", { number: order + 1 }) }))
+    );
+    const [goal, setGoal] = useState(String(saved?.victoryPoints ?? 100));
+    const [mode, setMode] = useState<GameConfig["mode"]>(saved?.mode ?? "digital");
     const [errors, setErrors] = useState<string[]>([]);
-    const [showTutorial, setShowTutorial] = useState(false);
-
-    // Update players when player count changes
-    useEffect(() => {
-        const newPlayers: PlayerConfig[] = [];
-        for (let i = 0; i < playerCount; i++) {
-            if (players[i]) {
-                newPlayers.push(players[i]);
-            } else {
-                const defaultColors: PlayerColor[] = ["pink", "yellow", "orange", "purple"];
-                newPlayers.push({
-                    name: t("setup.playerDefault", { number: i + 1 }),
-                    color: defaultColors[i] || "pink",
-                    order: i,
-                });
-            }
-        }
-        setPlayers(newPlayers);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [playerCount]);
-
-    const handlePlayerNameChange = (index: number, name: string) => {
-        const newPlayers = [...players];
-        newPlayers[index] = { ...newPlayers[index], name };
-        setPlayers(newPlayers);
-    };
-
-    const handlePlayerColorChange = (index: number, color: PlayerColor) => {
-        const newPlayers = [...players];
-        const player = newPlayers[index];
-
-        if (playerCount === 2) {
-            // In 2-player mode, automatically assign the remaining color as color2
-            if (player.color2 === color) {
-                // If selecting the same color as color2, clear color2
-                newPlayers[index] = { ...player, color, color2: undefined };
-            } else {
-                // Find the remaining available color
-                const usedColors = new Set<PlayerColor>();
-                newPlayers.forEach((p, i) => {
-                    if (i !== index) {
-                        if (p.color) usedColors.add(p.color);
-                        if (p.color2) usedColors.add(p.color2);
-                    }
-                });
-                usedColors.add(color); // Add the newly selected color
-
-                // Find the color that's not used
-                const availableColor = PLAYER_COLORS.find((c) => !usedColors.has(c));
-                if (availableColor) {
-                    newPlayers[index] = { ...player, color, color2: availableColor };
-
-                    // Update the other player's color2 if needed to ensure uniqueness
-                    const otherPlayerIndex = index === 0 ? 1 : 0;
-                    const otherPlayer = newPlayers[otherPlayerIndex];
-                    if (otherPlayer?.color2 === availableColor) {
-                        // If the other player's color2 conflicts, find a new available color for them
-                        const otherUsedColors = new Set<PlayerColor>();
-                        otherUsedColors.add(otherPlayer.color);
-                        otherUsedColors.add(color);
-                        otherUsedColors.add(availableColor);
-                        const otherAvailableColor = PLAYER_COLORS.find((c) => !otherUsedColors.has(c));
-                        if (otherAvailableColor) {
-                            newPlayers[otherPlayerIndex] = { ...otherPlayer, color2: otherAvailableColor };
-                        }
-                    }
-                } else {
-                    newPlayers[index] = { ...player, color };
-                }
-            }
-        } else {
-            newPlayers[index] = { ...player, color };
-        }
-        setPlayers(newPlayers);
-    };
-
-    const handlePlayerColor2Change = (index: number, color2: PlayerColor | undefined) => {
-        const newPlayers = [...players];
-        const player = newPlayers[index];
-        // In 2-player mode, if color2 conflicts with the player's own color, prevent the change
-        if (playerCount === 2 && color2 && player.color === color2) {
-            return; // Don't allow setting color2 to the same as color
-        }
-        newPlayers[index] = { ...player, color2 };
-        setPlayers(newPlayers);
-    };
-
-    const handleMovePlayer = (index: number, direction: "up" | "down") => {
-        if (direction === "up" && index === 0) return;
-        if (direction === "down" && index === players.length - 1) return;
-
-        const newPlayers = [...players];
-        const targetIndex = direction === "up" ? index - 1 : index + 1;
-        const temp = newPlayers[index];
-        newPlayers[index] = { ...newPlayers[targetIndex], order: index };
-        newPlayers[targetIndex] = { ...temp, order: targetIndex };
-        setPlayers(newPlayers);
-    };
-
-    const handleStartGame = () => {
+    const [tutorial, setTutorial] = useState(false);
+    const count = players.length;
+    const extras = colors.filter((c) => !players.some((p) => p.color === c));
+    const pair = count === 2;
+    function secondary(i: number) {
+        const other = players[1 - i]?.color2;
+        return players[i].color2 ?? (other ? extras.find((c) => c !== other) : extras[i]);
+    }
+    function resize(n: number) {
+        const list = players.slice(0, n).map((p) => ({ ...p, color2: undefined }));
+        while (list.length < n)
+            list.push({
+                name: t("setup.playerDefault", { number: list.length + 1 }),
+                color: extras[list.length - count],
+                order: list.length,
+                color2: undefined,
+            });
+        setPlayers(list);
+    }
+    function move(i: number, j: number) {
+        const list = [...players];
+        list.splice(j, 0, ...list.splice(i, 1));
+        setPlayers(list);
+    }
+    function start() {
         const config: GameConfig = {
-            playerCount,
-            players: players.map((p, i) => ({ ...p, order: i })),
-            victoryPoints,
-            soundEnabled: getSoundEnabled(), // Save current sound setting
+            playerCount: count,
+            mode,
+            victoryPoints: Number(goal),
+            soundEnabled: getSoundEnabled(),
+            players: players.map((p, i) => ({
+                ...p,
+                name: p.name.trim(),
+                order: i,
+                color2: pair ? secondary(i) : undefined,
+            })),
         };
-
-        const validation = validateGameConfig(config);
-        if (!validation.valid) {
-            setErrors(validation.errors);
-            return;
-        }
-
-        setErrors([]);
-        // Save configuration for next time
+        const result = validateGameConfig(config);
+        if (!result.valid) return setErrors(result.errors);
         saveGameConfig(config);
         setupGame(config);
-    };
-
-    // Don't show setup if game is already started
-    if (game && game.status !== "setup") {
-        return null;
     }
-
     return (
-        <>
-            {showTutorial && <Tutorial onClose={() => setShowTutorial(false)} />}
-            <div className="flex justify-end mb-2">
-                <SettingsBar />
+        <main className="setup panel">
+            {tutorial && <Tutorial onClose={() => setTutorial(false)} />}
+            <header>
+                <button onClick={back} aria-label={t("common.previous")}>
+                    <ArrowLeft />
+                </button>
+                <h1>{t("setup.title")}</h1>
+                <button aria-label={t("setup.showTutorial")} onClick={() => setTutorial(true)}>
+                    <HelpCircle />
+                </button>
+            </header>
+            <div className="choices">
+                {(["digital", "physical"] as const).map((m) => (
+                    <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
+                        {t("new." + m)}
+                    </button>
+                ))}
             </div>
-            <Card className="max-w-2xl mx-auto" role="main" aria-label="Game setup">
-                <CardHeader>
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <CardTitle id="setup-title">{t("setup.title")}</CardTitle>
-                            <CardDescription id="setup-description">{t("setup.description")}</CardDescription>
-                        </div>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setShowTutorial(true)}
-                            title="Show tutorial"
-                            aria-label="Show interactive tutorial"
+            <p>{t("new." + mode + "Hint")}</p>
+            <div className="flex gap-3">
+                {["playerCount", "victoryPoints"].map((k, i) => (
+                    <label key={k} className="flex-1 min-w-0 text-sm font-bold">
+                        {t("setup." + k)}
+                        {i === 0 ? (
+                            <Select value={String(count)} onValueChange={(v) => resize(Number(v))}>
+                                <SelectTrigger aria-label={t("setup.playerCount")}>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {[2, 3, 4].map((n) => (
+                                        <SelectItem key={n} value={String(n)}>
+                                            {n} {t("setup.players")}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        ) : (
+                            <Input
+                                type="number"
+                                id="victoryPoints"
+                                min="1"
+                                value={goal}
+                                onChange={(e) => setGoal(e.target.value)}
+                            />
+                        )}
+                    </label>
+                ))}
+            </div>
+            <div className="flex gap-2 justify-end">
+                {[50, 100, 150].map((n) => (
+                    <button key={n} className="rounded-xl bg-secondary px-4 py-1" onClick={() => setGoal(String(n))}>
+                        {n}
+                    </button>
+                ))}
+            </div>
+            {players.map((p, i) => (
+                <div
+                    className="playerRow"
+                    key={i}
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData("text/plain", String(i))}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                        e.preventDefault();
+                        const from = Number(e.dataTransfer.getData("text/plain"));
+                        if (players[from]) move(from, i);
+                    }}
+                >
+                    {(["color", "color2"] as const).slice(0, pair ? 2 : 1).map((key) => {
+                        const color = p[key] ?? secondary(i) ?? extras[i];
+                        return (
+                            <Select
+                                key={key}
+                                value={color}
+                                onValueChange={(v) => {
+                                    const list = players.map((q, j) => ({
+                                        ...q,
+                                        color2: pair ? secondary(j) : undefined,
+                                    }));
+                                    for (const q of list) {
+                                        if (q.color === v && color) q.color = color;
+                                        else if (q.color2 === v) q.color2 = color;
+                                    }
+                                    list[i][key] = v as PlayerColor;
+                                    setPlayers(list);
+                                }}
+                            >
+                                <SelectTrigger
+                                    id={`player-${i}-${key}`}
+                                    aria-label={p.name + " " + t("setup." + key) + " " + t("setup." + color)}
+                                >
+                                    <i className="chip" style={{ backgroundColor: `var(--${color}-piece)` }} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {colors.map((c) => (
+                                        <SelectItem key={c} value={c}>
+                                            {t("setup." + c)}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        );
+                    })}
+                    <Input
+                        id={`player-${i}-name`}
+                        aria-label={t("setup.player", { number: i + 1 })}
+                        maxLength={24}
+                        value={p.name}
+                        onChange={(e) =>
+                            setPlayers(players.map((q, j) => (j === i ? { ...p, name: e.target.value } : q)))
+                        }
+                    />
+                    {[ArrowUp, ArrowDown].map((Icon, k) => (
+                        <button
+                            key={k}
+                            disabled={!players[i + 2 * k - 1]}
+                            aria-label={t(k ? "setup.moveDown" : "setup.moveUp", { number: i + 1 })}
+                            onClick={() => move(i, i + 2 * k - 1)}
                         >
-                            <HelpCircle className="w-5 h-5" aria-hidden="true" />
-                        </Button>
-                    </div>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    {/* Player Count */}
-                    <div className="space-y-2">
-                        <Label id="playerCount-label" htmlFor="playerCount">
-                            {t("setup.playerCount")}
-                        </Label>
-                        <Select
-                            value={playerCount.toString()}
-                            onValueChange={(value) => setPlayerCount(Number.parseInt(value, 10))}
-                        >
-                            <SelectTrigger id="playerCount" aria-labelledby="playerCount-label">
-                                <SelectValue aria-label={`${playerCount} players selected`} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="2">2 Players</SelectItem>
-                                <SelectItem value="3">3 Players</SelectItem>
-                                <SelectItem value="4">4 Players</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    {/* Victory Points */}
-                    <div className="space-y-2">
-                        <Label id="victoryPoints-label" htmlFor="victoryPoints">
-                            {t("setup.victoryPoints")}
-                        </Label>
-                        <Input
-                            id="victoryPoints"
-                            type="number"
-                            min="1"
-                            value={victoryPoints}
-                            onChange={(e) => setVictoryPoints(Number.parseInt(e.target.value, 10) || 100)}
-                            aria-labelledby="victoryPoints-label"
-                            aria-describedby="victory-points-description"
-                        />
-                        <p id="victory-points-description" className="text-xs text-gray-500 sr-only">
-                            Enter the number of points required to win the game
-                        </p>
-                    </div>
-
-                    {/* Players Configuration */}
-                    <div className="space-y-4">
-                        <Label>{t("setup.players")}</Label>
-                        {players.map((player, index) => (
-                            <Card key={`player-${index}-${player.order}`} className="p-4">
-                                <div className="space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <Label className="text-lg font-semibold">
-                                            {t("setup.player", {
-                                                number: index + 1,
-                                            })}
-                                        </Label>
-                                        <div className="flex gap-2">
-                                            <Button
-                                                className="border"
-                                                onClick={() => handleMovePlayer(index, "up")}
-                                                disabled={index === 0}
-                                                aria-label={`Move player ${index + 1} up in order`}
-                                                title="Move player up"
-                                            >
-                                                <span aria-hidden="true">↑</span>
-                                            </Button>
-                                            <Button
-                                                className="border"
-                                                onClick={() => handleMovePlayer(index, "down")}
-                                                disabled={index === players.length - 1}
-                                                aria-label={`Move player ${index + 1} down in order`}
-                                                title="Move player down"
-                                            >
-                                                <span aria-hidden="true">↓</span>
-                                            </Button>
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`player-${index}-name`}>{t("setup.name")}</Label>
-                                        <Input
-                                            id={`player-${index}-name`}
-                                            value={player.name}
-                                            onChange={(e) => handlePlayerNameChange(index, e.target.value)}
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`player-${index}-color`}>{t("setup.color")}</Label>
-                                        <Select
-                                            value={player.color}
-                                            onValueChange={(value) =>
-                                                handlePlayerColorChange(index, value as PlayerColor)
-                                            }
-                                        >
-                                            <SelectTrigger
-                                                id={`player-${index}-color`}
-                                                aria-label={`Player ${index + 1} primary color`}
-                                            >
-                                                <SelectValue
-                                                    aria-label={
-                                                        player.color
-                                                            ? `${t(colorMap[player.color].nameKey)} color selected`
-                                                            : t("setup.noColorSelected")
-                                                    }
-                                                >
-                                                    {player.color && (
-                                                        <div className="flex items-center gap-2">
-                                                            <div
-                                                                className={`w-4 h-4 rounded-full border-2 ${colorMap[player.color].bg} ${colorMap[player.color].border}`}
-                                                                aria-hidden="true"
-                                                            />
-                                                            <span>{t(colorMap[player.color].nameKey)}</span>
-                                                        </div>
-                                                    )}
-                                                </SelectValue>
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {PLAYER_COLORS.map((color) => {
-                                                    const colorInfo = colorMap[color];
-                                                    // In 2-player mode, ensure all colors are unique across all players
-                                                    // In other modes, only primary colors need to be unique
-                                                    const isDisabled =
-                                                        playerCount === 2
-                                                            ? players.some(
-                                                                  (p, i) =>
-                                                                      i !== index &&
-                                                                      (p.color === color || p.color2 === color)
-                                                              ) || color === player.color2
-                                                            : players.some((p, i) => i !== index && p.color === color);
-                                                    return (
-                                                        <SelectItem key={color} value={color} disabled={isDisabled}>
-                                                            <div className="flex items-center gap-2">
-                                                                <div
-                                                                    className={`w-4 h-4 rounded-full border-2 ${colorInfo.bg} ${colorInfo.border}`}
-                                                                />
-                                                                <span>{t(colorInfo.nameKey)}</span>
-                                                            </div>
-                                                        </SelectItem>
-                                                    );
-                                                })}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    {/* Second color for 2-player mode */}
-                                    {playerCount === 2 && (
-                                        <div className="space-y-2">
-                                            <Label htmlFor={`player-${index}-color2`}>{t("setup.color2")}</Label>
-                                            <Select
-                                                value={player.color2 || "none"}
-                                                onValueChange={(value) =>
-                                                    handlePlayerColor2Change(
-                                                        index,
-                                                        value === "none" ? undefined : (value as PlayerColor)
-                                                    )
-                                                }
-                                            >
-                                                <SelectTrigger id={`player-${index}-color2`}>
-                                                    <SelectValue placeholder="Select second color">
-                                                        {player.color2 ? (
-                                                            <div className="flex items-center gap-2">
-                                                                <div
-                                                                    className={`w-4 h-4 rounded-full border-2 ${colorMap[player.color2].bg} ${colorMap[player.color2].border}`}
-                                                                />
-                                                                <span>{t(colorMap[player.color2].nameKey)}</span>
-                                                            </div>
-                                                        ) : (
-                                                            "Select second color"
-                                                        )}
-                                                    </SelectValue>
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="none">
-                                                        <div className="flex items-center gap-2">
-                                                            <div className="w-4 h-4 rounded-full border-2 border-gray-300 bg-gray-100" />
-                                                            <span>{t("setup.none")}</span>
-                                                        </div>
-                                                    </SelectItem>
-                                                    {PLAYER_COLORS.filter(
-                                                        (color) =>
-                                                            color !== player.color &&
-                                                            !players.some(
-                                                                (p, i) =>
-                                                                    i !== index &&
-                                                                    (p.color === color || p.color2 === color)
-                                                            )
-                                                    ).map((color) => {
-                                                        const colorInfo = colorMap[color];
-                                                        return (
-                                                            <SelectItem key={color} value={color}>
-                                                                <div className="flex items-center gap-2">
-                                                                    <div
-                                                                        className={`w-4 h-4 rounded-full border-2 ${colorInfo.bg} ${colorInfo.border}`}
-                                                                    />
-                                                                    <span>{t(colorInfo.nameKey)}</span>
-                                                                </div>
-                                                            </SelectItem>
-                                                        );
-                                                    })}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                    )}
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-
-                    {/* Errors */}
-                    {errors.length > 0 && (
-                        <div className="p-4 bg-red-50 border border-red-200 rounded-md">
-                            <ul className="list-disc list-inside text-sm text-red-800">
-                                {errors.map((error) => (
-                                    <li key={typeof error === "string" ? error : JSON.stringify(error)}>{error}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-
-                    {/* Start Game Button */}
-                    <Button onClick={handleStartGame} className="w-full text-lg py-6">
-                        {t("setup.startGame")}
-                    </Button>
-                </CardContent>
-            </Card>
-        </>
+                            <Icon size={18} />
+                        </button>
+                    ))}
+                </div>
+            ))}
+            {errors.length > 0 && (
+                <div role="alert" className="text-red-700">
+                    {errors.join(" · ")}
+                </div>
+            )}
+            <Button size="lg" onClick={start}>
+                {t("setup.startGame")}
+            </Button>
+        </main>
     );
 }

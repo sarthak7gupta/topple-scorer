@@ -1,4 +1,7 @@
 /** @type {import('tailwindcss').Config} */
+// Colors read the CSS variables in src/index.css, the single source of the palette.
+const hsl = (name) => `hsl(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: [
     "./index.html",
@@ -6,53 +9,51 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['"Fredoka"', 'ui-rounded', 'system-ui', 'sans-serif'],
+        sans: ['"Nunito"', 'ui-rounded', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+      },
       colors: {
-        // Darker shades for board pieces (better visibility)
-        'pink-piece': '#FF69B4', // Hot pink
-        'yellow-piece': '#FFD700', // Gold
-        'orange-piece': '#FF8C00', // Dark orange
-        'purple-piece': '#9370DB', // Medium purple
-        // Game board colors (with dark mode support)
-        'board-bg': '#F5F5F5',
-        'cell-level-1': '#E8F5E9',
-        'cell-level-2': '#C8E6C9',
-        'cell-level-3': '#A5D6A7',
-        'cell-level-4': '#81C784',
-        'cell-level-5': '#66BB6A',
-        // UI component colors (with dark mode support)
-        background: 'hsl(0 0% 100%)',
-        foreground: 'hsl(222.2 84% 4.9%)',
+        'pink-piece': 'var(--pink-piece)',
+        'yellow-piece': 'var(--yellow-piece)',
+        'orange-piece': 'var(--orange-piece)',
+        'purple-piece': 'var(--purple-piece)',
+        background: hsl('background'),
+        foreground: hsl('foreground'),
         card: {
-          DEFAULT: 'hsl(0 0% 100%)',
-          foreground: 'hsl(222.2 84% 4.9%)',
+          DEFAULT: hsl('card'),
+          foreground: hsl('card-foreground'),
         },
         popover: {
-          DEFAULT: 'hsl(0 0% 100%)',
-          foreground: 'hsl(222.2 84% 4.9%)',
+          DEFAULT: hsl('popover'),
+          foreground: hsl('popover-foreground'),
         },
         primary: {
-          DEFAULT: 'hsl(222.2 47.4% 11.2%)',
-          foreground: 'hsl(210 40% 98%)',
+          DEFAULT: hsl('primary'),
+          foreground: hsl('primary-foreground'),
+          edge: hsl('primary-edge'),
         },
         secondary: {
-          DEFAULT: 'hsl(210 40% 96.1%)',
-          foreground: 'hsl(222.2 47.4% 11.2%)',
+          DEFAULT: hsl('secondary'),
+          foreground: hsl('secondary-foreground'),
         },
         muted: {
-          DEFAULT: 'hsl(210 40% 96.1%)',
-          foreground: 'hsl(215.4 16.3% 46.9%)',
+          DEFAULT: hsl('muted'),
+          foreground: hsl('muted-foreground'),
         },
         accent: {
-          DEFAULT: 'hsl(210 40% 96.1%)',
-          foreground: 'hsl(222.2 47.4% 11.2%)',
+          DEFAULT: hsl('accent'),
+          foreground: hsl('accent-foreground'),
         },
         destructive: {
-          DEFAULT: 'hsl(0 84.2% 60.2%)',
-          foreground: 'hsl(210 40% 98%)',
+          DEFAULT: hsl('destructive'),
+          foreground: hsl('destructive-foreground'),
+          edge: hsl('destructive-edge'),
         },
-        border: 'hsl(214.3 31.8% 91.4%)',
-        input: 'hsl(214.3 31.8% 91.4%)',
-        ring: 'hsl(222.2 84% 4.9%)',
+        edge: hsl('edge'),
+        border: hsl('border'),
+        input: hsl('input'),
+        ring: hsl('ring'),
       },
     },
   },

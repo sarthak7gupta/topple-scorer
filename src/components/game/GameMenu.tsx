@@ -14,7 +14,7 @@ import {
 } from "../ui/dialog";
 import { Menu, Home } from "lucide-react";
 
-export function GameMenu() {
+export function GameMenu({ children }: { children?: React.ReactNode }) {
     const { t } = useTranslation();
     const { game, resetGame } = useGameState();
 
@@ -66,6 +66,7 @@ export function GameMenu() {
                     <div className="border-t pt-4">
                         <h3 className="font-semibold mb-3 text-foreground">{t("common.settings")}</h3>
                         <div className="space-y-4">
+                            {children}
                             <SoundToggle />
                             <LanguageSelector />
                         </div>

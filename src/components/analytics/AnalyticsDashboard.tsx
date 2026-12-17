@@ -97,7 +97,7 @@ export function AnalyticsDashboard() {
                                             {player.playerName}
                                         </span>
                                         <span
-                                            className="text-gray-500"
+                                            className="text-muted-foreground"
                                             aria-label={`Total rolls: ${player.totalRolls}`}
                                         >
                                             Total: {player.totalRolls}
@@ -120,16 +120,16 @@ export function AnalyticsDashboard() {
                                                     <div className="text-sm font-semibold" aria-hidden="true">
                                                         {value}
                                                     </div>
-                                                    <div className="text-sm text-gray-500" aria-hidden="true">
+                                                    <div className="text-sm text-muted-foreground" aria-hidden="true">
                                                         {count}
                                                     </div>
                                                     <progress
-                                                        className="w-full h-2 mt-1 rounded-full bg-gray-200 [appearance:none]"
+                                                        className="w-full h-2 mt-1 rounded-full bg-muted [appearance:none]"
                                                         value={percentage}
                                                         max={100}
                                                         aria-label={`${percentage.toFixed(1)}% of rolls were ${value}`}
                                                         style={{
-                                                            accentColor: "#3b82f6", // Tailwind blue-500
+                                                            accentColor: "hsl(var(--primary))",
                                                         }}
                                                     />
                                                 </li>
@@ -156,7 +156,7 @@ export function AnalyticsDashboard() {
                             >
                                 <span className="text-sm">{player.playerName}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-sm text-gray-500" aria-hidden="true">
+                                    <span className="text-sm text-muted-foreground" aria-hidden="true">
                                         {player.averageScore.toFixed(1)} avg
                                     </span>
                                     <span className="text-sm font-semibold" aria-hidden="true">

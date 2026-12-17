@@ -31,6 +31,8 @@ export function loadGame(): Game | null {
             return null;
         }
         const parsed = JSON.parse(serialized);
+        // Keep earlier totals and history, resume retired modes with board scoring.
+        if (parsed.mode !== "physical") parsed.mode = "digital";
         // Restore Date objects from ISO strings
         if (parsed.createdAt) parsed.createdAt = new Date(parsed.createdAt);
         if (parsed.updatedAt) parsed.updatedAt = new Date(parsed.updatedAt);
@@ -110,7 +112,9 @@ export function loadGameConfig(): GameConfig | null {
         if (!serialized) {
             return null;
         }
-        return JSON.parse(serialized) as GameConfig;
+        const config = JSON.parse(serialized) as GameConfig;
+        if (config.mode !== "physical") config.mode = "digital";
+        return config;
     } catch (error) {
         console.error("Failed to load game config:", error);
         return null;

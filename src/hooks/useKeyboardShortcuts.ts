@@ -6,10 +6,12 @@ import { useGameState } from "./useGameState";
  * Custom hook for keyboard shortcuts
  * Must be called within GameProvider
  */
-export function useKeyboardShortcuts() {
-    const { game, rollDice, undo, canUndo, redo, canRedo, resetGame, placePiece } = useGameState();
+export function useKeyboardShortcuts(enabled: boolean) {
+    const { game, undo, canUndo, redo, canRedo, resetGame, placePiece } = useGameState();
 
     useEffect(() => {
+        if (!enabled) return;
+
         const handleKeyDown = (event: KeyboardEvent) => {
             // Don't trigger shortcuts when typing in inputs
             if (
@@ -30,9 +32,15 @@ export function useKeyboardShortcuts() {
                 case " ":
                 case "Enter":
                     // Roll dice
-                    if (game?.status === "playing" && !game.diceRoll) {
+                    if (
+                        !(event.target instanceof HTMLButtonElement) &&
+                        game?.players.some((p) => p.isActive) &&
+                        game.mode !== "physical" &&
+                        game.status === "playing" &&
+                        !game.diceRoll
+                    ) {
                         event.preventDefault();
-                        rollDice();
+                        if (!event.repeat) document.getElementById("app-roll")?.click();
                     }
                     break;
 
@@ -152,5 +160,5 @@ export function useKeyboardShortcuts() {
         return () => {
             globalThis.removeEventListener("keydown", handleKeyDown);
         };
-    }, [game, rollDice, undo, canUndo, redo, canRedo, resetGame, placePiece]);
+    }, [enabled, game, undo, canUndo, redo, canRedo, resetGame, placePiece]);
 }

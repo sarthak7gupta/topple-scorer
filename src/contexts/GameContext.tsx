@@ -3,7 +3,7 @@ import { gameReducer, type GameAction } from "../lib/game/gameState";
 import type { Game, GameConfig } from "../lib/types/game";
 import type { Position } from "../lib/types/board";
 import type { PlayerColor } from "../lib/types/player";
-import { saveGame, loadGame } from "../lib/utils/storage";
+import { clearGame, saveGame, loadGame } from "../lib/utils/storage";
 
 interface GameState {
     game: Game | null;
@@ -55,6 +55,11 @@ export function GameProvider({ children }: Readonly<{ children: ReactNode }>) {
             // If no color selected or selected color is not available for current player, set default
             // Only reset if the color is invalid for the current player
             setSelectedColor((prevColor) => {
+                if (currentPlayer.color2 && currentPlayer.piecesRemainingByColor) {
+                    const counts = currentPlayer.piecesRemainingByColor;
+                    if (!counts[currentPlayer.color2]) return currentPlayer.color;
+                    if (!counts[currentPlayer.color]) return currentPlayer.color2;
+                }
                 if (!prevColor) {
                     // In 2-player mode, default to 2nd color, otherwise use primary color
                     return currentPlayer.color2 || currentPlayer.color;
@@ -211,6 +216,7 @@ export function GameProvider({ children }: Readonly<{ children: ReactNode }>) {
     }, [dispatch]);
 
     const resetGame = useCallback(() => {
+        clearGame();
         dispatch({ type: "RESET_GAME" });
         // Clear history when resetting
         setHistory([]);
